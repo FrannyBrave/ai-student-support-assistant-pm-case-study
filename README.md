@@ -19,7 +19,38 @@
 | **Key call** | Swapped the quiz-submission check for how-to answers: easier to build, and they cover the most tickets |
 | **Headline metrics** | Response time, resolution rate, handoff quality and student satisfaction (product); renewal (business) |
 
-**Contents:** [Context](#context) · [Users](#users) · [Problem statement](#problem-statement) · [Validating the problem](#validating-the-problem) · [Edge cases and acceptance criteria](#edge-cases-and-acceptance-criteria) · [Version one scope](#version-one-scope) · [Trade-offs](#trade-offs) · [Security and privacy](#security-and-privacy) · [Success metrics](#success-metrics) · [Launch plan](#launch-plan) · [Go-to-market](#go-to-market) · [Workflow: before and after](#workflow-before-and-after) · [What this case demonstrates](#what-this-case-demonstrates)
+**Contents:** [The moment](#the-moment) · [Problem validation](#problem-validation-published-research) · [Users](#users-and-personas-assumed-to-be-validated) · [Problem statement](#problem-statement) · [User research plan](#user-research-plan) · [Edge cases](#edge-cases-and-acceptance-criteria) · [Prioritization](#opportunities-and-prioritization) · [Version one scope](#version-one-scope) · [Trade-offs](#trade-offs) · [Security](#security-and-privacy) · [Success metrics](#success-metrics) · [Launch plan](#launch-plan) · [Go-to-market](#go-to-market) · [Workflow](#workflow-before-and-after) · [Impact](#expected-impact-by-persona)
+
+---
+
+## The moment
+
+*An imagined scenario to show the problem:*
+
+**Thursday, 10:52pm.** It's exam week. Jordan finishes a quiz due at 11:59pm and clicks Submit. Nothing happens.
+
+**10:58pm.** She tries again, then emails support. An auto-reply says to expect an answer in two to three business days.
+
+**11:59pm.** The deadline passes. She doesn't know whether her quiz counted.
+
+**Saturday, 2:15pm.** Support replies, asking for a screenshot. By now, the quiz is marked as missed.
+
+## Problem validation: published research
+
+| Finding | Source |
+|---|---|
+| Georgia State University's AI assistant, Pounce, handled **50,000+ student messages**, and **fewer than 1%** needed staff attention | [Campus Technology, 2017](https://campustechnology.com/articles/2017/03/07/using-ai-chatbots-to-freeze-summer-melt-in-higher-ed.aspx?p=1) |
+| In a randomized study, students who got Pounce messages saw a **21.4% reduction in "summer melt"** (admitted students who don't enroll) | [Harvard Graduate School of Education](https://www.gse.harvard.edu/news/uk/17/04/smarter-tech-smooth-path-college) |
+| Questions Pounce couldn't answer were **forwarded to human staff** | Same sources |
+
+The research supports the core idea: an AI assistant can answer most routine student questions instantly, as long as there's a path to a human. The platform, users and figures elsewhere in this case study are hypothetical.
+
+### Assumptions to test
+
+1. Most support tickets are the same few repeat questions.
+2. Students would rather get an instant answer than wait days for a person.
+3. Some questions, like grades and extensions, must always go to a human.
+4. Students will use an assistant inside the platform they're already logged into.
 
 ---
 
@@ -29,7 +60,7 @@ An online learning platform is used by schools and universities. Teachers build 
 
 The support team is overwhelmed. Tickets spike at the start of each semester and during exam weeks, and replies now take two to three days. Most tickets are the same few questions: password resets, "I can't find my assignment," "my quiz won't submit," and "how do I add students to my course?" Leadership wants to know whether an AI assistant could help.
 
-## Users
+## Users and personas (assumed, to be validated)
 
 Three groups are involved, and each one struggles differently:
 
@@ -43,7 +74,7 @@ Three groups are involved, and each one struggles differently:
 
 Students need a way to get help quickly when something blocks their work, because today support takes two to three days to reply, which leads to missed deadlines and a lot of frustration.
 
-## Validating the problem
+## User research plan
 
 Before building anything, I would prove the problem is real and that an AI assistant could actually help.
 
@@ -69,6 +100,21 @@ The AI should not answer every question on its own. Some questions need a human 
 
 **Human handoff**
 > **Given** a student asks about their grades, a deadline extension or anything the AI can't verify, **when** the AI detects it, **then** it hands off to a human support agent and passes the full conversation along, so the student doesn't have to repeat themselves.
+
+## Opportunities and prioritization
+
+Scored with **RICE** (Reach × Impact × Confidence ÷ Effort). These are my own estimates for this scenario: reach on a 1–10 scale, impact 1–3, effort in weeks.
+
+| Opportunity | Reach | Impact | Confidence | Effort | RICE |
+|---|---|---|---|---|---|
+| Hand off to a human | 6 | 3 | 90% | 2 | **8.1** |
+| Reset passwords automatically | 8 | 2 | 90% | 2 | **7.2** |
+| Answer common how-to questions | 10 | 2 | 80% | 3 | **5.3** |
+| Check whether a quiz submission went through | 5 | 3 | 50% | 6 | **1.3** |
+| Answer teacher questions | 4 | 1 | 80% | 3 | **1.1** |
+| Support multiple languages | 3 | 2 | 50% | 6 | **0.5** |
+
+**Reading the scores:** the top three became version one. The quiz-submission check has high impact, but it needs a connection to the quiz system, so it scores far lower. That's why I swapped it for how-to answers.
 
 ## Version one scope
 
@@ -162,14 +208,22 @@ flowchart LR
 | 3 | An agent reads it and often has to ask for more details | Quiz or grade issues go straight to a human, with the full conversation attached |
 | 4 | Meanwhile, the deadline passes | The agent can act right away, before the deadline |
 
+## Expected impact by persona
+
+- **Students:** get unstuck in minutes instead of days, and reach a person fast when it's about grades or deadlines.
+- **Teachers:** hear fewer "the platform ate my quiz" emails during exam week.
+- **Support team:** a shorter queue of repeat questions, and handed-off tickets that arrive with the full conversation attached.
+
 ---
 
 ## What this case demonstrates
 
 | PM skill | Where it shows up |
 |---|---|
-| User and problem definition | [Users](#users), [Problem statement](#problem-statement) |
-| Customer discovery | [Validating the problem](#validating-the-problem) |
+| User and problem definition | [Users](#users-and-personas-assumed-to-be-validated), [Problem statement](#problem-statement) |
+| Problem framing and research | [The moment](#the-moment), [Problem validation](#problem-validation-published-research) |
+| Customer discovery | [User research plan](#user-research-plan) |
+| Prioritization frameworks | [Opportunities and prioritization](#opportunities-and-prioritization) |
 | Requirements | [Edge cases and acceptance criteria](#edge-cases-and-acceptance-criteria) |
 | Prioritization and scoping | [Version one scope](#version-one-scope), [Trade-offs](#trade-offs) |
 | Responsible AI and privacy | [Trade-offs](#trade-offs), [Security and privacy](#security-and-privacy) |
@@ -178,4 +232,4 @@ flowchart LR
 
 ---
 
-*Concept project created for professional development. All scenarios, users, and figures are hypothetical.*
+*Concept project created for professional development. The scenario, users, and figures are hypothetical; the published research in the problem validation section is real and linked to its sources.*
