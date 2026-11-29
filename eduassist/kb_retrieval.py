@@ -106,7 +106,7 @@ def retrieve_articles(
     articles: list[KBArticle],
     top_k: int = 3,
     allowed_categories: list[str] | None = None,
-    min_score: float = 0.8,
+    min_score: float = 2.0,
 ) -> list[RetrievalHit]:
     """Rank active KB articles using deterministic BM25-inspired weighted lexical scoring."""
     enabled_articles = [
@@ -175,6 +175,11 @@ def retrieve_articles(
             if " " in kw_norm and kw_norm in query_norm:
                 score += 3.5
                 matched.add(kw_norm)
+
+        # Prevent single incidental content-word collisions on multi-term queries
+        unique_q_len = len(set(query_tokens))
+        if unique_q_len >= 4 and len(matched) < 2 and score < 4.5:
+            continue
 
         if score >= min_score and matched:
             hits.append(

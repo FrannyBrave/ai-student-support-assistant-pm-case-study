@@ -149,7 +149,7 @@
     "title": "Policy: Student Wellness and Urgent Distress Support",
     "category": "Platform Policies",
     "content": "If a student expresses severe emotional distress, panic, overwhelm, or personal crisis, the assistant must respond with calm empathy, avoid dismissive boilerplate, and immediately escalate to a human Student Support Specialist. For emergencies in the US, students can also call or text 988 (Suicide & Crisis Lifeline) or contact campus counseling services.",
-    "keywords": ["distress", "panic", "overwhelmed", "anxious", "crisis", "breakdown", "crying", "help me"],
+    "keywords": ["distress", "panic", "overwhelmed", "anxious", "crisis", "breakdown", "crying", "988", "counseling"],
     "is_enabled": true
   },
   {

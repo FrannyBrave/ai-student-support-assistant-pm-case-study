@@ -1,4 +1,8 @@
-"""EduAssist AI — Learning Support & Quality Intelligence Platform (Streamlit Entry Point)."""
+"""EduAssist AI — Learning Support & Quality Intelligence Platform (Streamlit Entry Point).
+
+Uses Streamlit's native `st.navigation` + `st.Page` router so every view transition
+cleanly unmounts the previous page tree with zero cross-view DOM leakage.
+"""
 
 from __future__ import annotations
 
@@ -29,8 +33,6 @@ VIEWS: tuple[str, ...] = (
 def _bootstrap_session() -> tuple[SessionStore, EduAssistOrchestrator]:
     if "session_id" not in st.session_state:
         st.session_state["session_id"] = f"web_{uuid4().hex[:12]}"
-    if "active_view" not in st.session_state:
-        st.session_state["active_view"] = VIEWS[0]
     if "usage_tracker" not in st.session_state:
         st.session_state["usage_tracker"] = SessionUsageTracker()
 
@@ -56,10 +58,37 @@ def main() -> None:
     config = load_config()
     store, orchestrator = _bootstrap_session()
 
+    page_map: dict[str, st.Page] = {}
+
     def navigate_to(view_name: str) -> None:
-        if view_name in VIEWS:
-            st.session_state["active_view"] = view_name
-            st.rerun()
+        if view_name in page_map:
+            st.switch_page(page_map[view_name])
+
+    def _page_overview() -> None:
+        render_overview(store, config, navigate_to)
+
+    def _page_support() -> None:
+        render_support_assistant(store, config, orchestrator)
+
+    def _page_studio() -> None:
+        render_rubric_studio(store, config)
+
+    def _page_review() -> None:
+        render_review_queue(store)
+
+    def _page_intelligence() -> None:
+        render_intelligence_view(store)
+
+    pages = [
+        st.Page(_page_overview, title=VIEWS[0], url_path="overview", default=True),
+        st.Page(_page_support, title=VIEWS[1], url_path="support"),
+        st.Page(_page_studio, title=VIEWS[2], url_path="studio"),
+        st.Page(_page_review, title=VIEWS[3], url_path="review"),
+        st.Page(_page_intelligence, title=VIEWS[4], url_path="intelligence"),
+    ]
+    page_map = {p.title: p for p in pages}
+
+    current_page = st.navigation(pages, position="hidden")
 
     with st.sidebar:
         st.markdown(
@@ -72,15 +101,8 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-        selected = st.radio(
-            "Workspace Navigation",
-            options=VIEWS,
-            index=VIEWS.index(st.session_state["active_view"]),
-            label_visibility="collapsed",
-        )
-        if selected != st.session_state["active_view"]:
-            st.session_state["active_view"] = selected
-            st.rerun()
+        for p in pages:
+            st.page_link(p, label=p.title)
 
         st.markdown("---")
         mode_color = "#10B981" if config.is_live_allowed else "#60A5FA"
@@ -118,17 +140,7 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-    active_view = st.session_state["active_view"]
-    if active_view == VIEWS[0]:
-        render_overview(store, config, navigate_to)
-    elif active_view == VIEWS[1]:
-        render_support_assistant(store, config, orchestrator)
-    elif active_view == VIEWS[2]:
-        render_rubric_studio(store, config)
-    elif active_view == VIEWS[3]:
-        render_review_queue(store)
-    elif active_view == VIEWS[4]:
-        render_intelligence_view(store)
+    current_page.run()
 
 
 if __name__ == "__main__":

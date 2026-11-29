@@ -210,11 +210,24 @@ def _render_product_intelligence_tab(store: SessionStore) -> None:
         s1, s2 = st.columns(2, gap="large")
         with s1:
             st.markdown("**Recurring Inquiry Categories & Quality Hotspots**")
-            st.dataframe(pd.DataFrame(pi.recurring_intents), use_container_width=True, hide_index=True)
+            rec_df = pd.DataFrame(
+                [
+                    {
+                        "Intent": r["intent"].replace("_", " ").title(),
+                        "Count": r["count"],
+                        "Esc": r["escalations"],
+                        "Fail": r["rubric_failures"],
+                        "Corr": r["human_corrections"],
+                        "Avg Score": r["mean_score"],
+                    }
+                    for r in pi.recurring_intents
+                ]
+            )
+            st.dataframe(rec_df, use_container_width=True, hide_index=True)
 
             st.markdown("**Policy-Related Friction Signals**")
             pf_df = pd.DataFrame(
-                [{"Policy Area": k, "Observed Incidents": v} for k, v in pi.policy_friction_counts.items()]
+                [{"Policy Area": k, "Incidents": v} for k, v in pi.policy_friction_counts.items()]
             )
             st.dataframe(pf_df, use_container_width=True, hide_index=True)
 

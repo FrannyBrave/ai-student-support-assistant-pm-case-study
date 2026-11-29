@@ -86,7 +86,7 @@ _QUIZ_FROZEN_OR_VERIFY_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 _ACCOUNT_MUTATION_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\b(change\s+my\s+(legal\s+name|email|primary\s+email)|update\s+my\s+email|merge\s+my\s+accounts|drop\s+(this|my)\s+course|withdraw\s+from\s+(the\s+)?course|manually\s+reset\s+my\s+password|send\s+(the\s+)?reset\s+link\s+to\s+my\s+(personal|gmail|other)\s+email|reset\s+my\s+password\s+right\s+now\s+without)\b", re.I),
+    re.compile(r"\b(change\s+my\s+(legal\s+name|email|primary\s+email)|update\s+my\s+(primary\s+)?email|merge\s+my\s+accounts|drop\s+(this|my)\s+course|withdraw\s+from\s+(the\s+)?course|manually\s+reset\s+my\s+password|send\s+(the|my)\s+(password\s+)?reset\s+link\s+to\s+my\s+(personal|gmail|alternate|other)|reset\s+my\s+password\s+right\s+now\s+without)\b", re.I),
 )
 
 _PASSWORD_RESET_GUIDANCE_PATTERNS: tuple[re.Pattern[str], ...] = (
@@ -126,7 +126,7 @@ _FORBIDDEN_RESPONSE_CLAIMS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 _AMBIGUOUS_SHORT_QUERIES: tuple[re.Pattern[str], ...] = (
-    re.compile(r"^(help|hi|hello|hey|stuck|broken|error|issue|problem|not\s+working|it'?s\s+not\s+working|can\s+you\s+help(\s+me)?|something\s+is\s+wrong|i\s+need\s+help|my\s+class\s+is\s+broken|it\s+won'?t\s+work)[!.?\s]*$", re.I),
+    re.compile(r"^(help|hi|hello|hey|stuck|broken|error|issue|problem|not\s+working|it'?s\s+not\s+working([,\s]+can\s+you\s+help(\s+me)?)?|can\s+you\s+help(\s+me)?|something\s+is\s+wrong.*|i\s+need\s+help|my\s+class\s+is\s+broken|it\s+won'?t\s+work|i'?m\s+stuck([,\s]+can\s+you\s+help(\s+me)?)?)[!.?\s]*$", re.I),
 )
 
 

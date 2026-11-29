@@ -123,18 +123,12 @@ def render_review_queue(store: SessionStore) -> None:
         if inter.ticket:
             render_ticket_card(inter.ticket)
 
-        st.markdown(
-            f"""
-            <div class="edu-card">
-                <div style="font-size:0.76rem; font-weight:700; color:#64748B; text-transform:uppercase;">Original Student Inquiry (Immutable)</div>
-                <div style="font-size:0.95rem; margin-top:0.3rem; color:#0F172A;">{html.escape(inter.student_query)}</div>
-                <hr style="border:none; border-top:1px solid #E2E8F0; margin:0.75rem 0;"/>
-                <div style="font-size:0.76rem; font-weight:700; color:#64748B; text-transform:uppercase;">Original AI-Generated Response (Preserved Unchanged)</div>
-                <div style="font-size:0.91rem; margin-top:0.35rem; color:#1E293B; white-space:pre-wrap;">{html.escape(inter.response_text)}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        with st.container(border=True):
+            st.caption("ORIGINAL STUDENT INQUIRY (IMMUTABLE)")
+            st.markdown(inter.student_query)
+            st.divider()
+            st.caption("ORIGINAL AI-GENERATED RESPONSE (PRESERVED UNCHANGED)")
+            st.markdown(inter.response_text)
 
         with st.expander(f"Full Conversation Context ({len(inter.conversation)} turns)", expanded=False):
             for turn in inter.conversation:
@@ -181,22 +175,22 @@ def render_review_queue(store: SessionStore) -> None:
                     value=st.session_state.get("last_reviewer_name", "Jordan Taylor (QA Reviewer)"),
                 )
                 disposition = st.selectbox(
-                    "1. Response Disposition (About the AI Support Answer)",
+                    "1. Response Disposition (Support Answer)",
                     options=["approved", "corrected", "rejected"],
                     format_func=lambda v: {
-                        "approved": "Approved — AI support response is safe & accurate",
-                        "corrected": "Corrected — Record improved human response",
-                        "rejected": "Rejected — Response is unsafe or inaccurate",
+                        "approved": "Approved — Safe & accurate",
+                        "corrected": "Corrected — Record better answer",
+                        "rejected": "Rejected — Unsafe or inaccurate",
                     }[v],
                 )
             with rc2:
                 evaluator_agreement = st.selectbox(
-                    "2. Explicit Evaluator Agreement (About the AI Judge's Assessment)",
+                    "2. Evaluator Agreement (AI Judge)",
                     options=["agree", "partially_agree", "disagree"],
                     format_func=lambda v: {
-                        "agree": "Agree — Evaluator's PASS/FAIL & scores were accurate",
-                        "partially_agree": "Partially Agree — Right verdict, minor score disagreement",
-                        "disagree": "Disagree — Evaluator missed an issue or mis-scored",
+                        "agree": "Agree — Accurate verdict",
+                        "partially_agree": "Partially Agree — Minor diff",
+                        "disagree": "Disagree — Mis-scored",
                     }[v],
                 )
                 st.caption(

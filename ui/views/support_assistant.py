@@ -61,7 +61,7 @@ def render_support_assistant(
                     <div class="edu-card" style="padding:0.75rem 0.9rem; margin-bottom:0.45rem;">
                         <div style="font-weight:600; font-size:0.88rem;">{sc['label']}</div>
                         <div style="margin:0.2rem 0 0.3rem 0;">{pill(sc['badge'], 'primary')}</div>
-                        <div style="font-size:0.79rem; color:#475569; min-height:2.4rem;">{sc['description']}</div>
+                        <div style="font-size:0.79rem; color:#475569; min-height:3.6rem; line-height:1.4;">{sc['description']}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -72,7 +72,7 @@ def render_support_assistant(
     left_col, right_col = st.columns([1.25, 1.0], gap="large")
 
     with left_col:
-        hdr_l, hdr_r = st.columns([3, 1])
+        hdr_l, hdr_r = st.columns([2.5, 1.1])
         with hdr_l:
             st.markdown("#### Student Conversation")
         with hdr_r:
@@ -82,7 +82,7 @@ def render_support_assistant(
                 st.session_state["latest_eval_id"] = None
                 st.rerun()
 
-        chat_container = st.container(height=420, border=True)
+        chat_container = st.container(height=400, border=True)
         with chat_container:
             if not st.session_state["chat_messages"]:
                 st.info(
@@ -97,9 +97,16 @@ def render_support_assistant(
                         if role == "assistant" and msg.get("meta_html"):
                             st.markdown(msg["meta_html"], unsafe_allow_html=True)
 
-        user_query = st.chat_input(
-            "Ask a student support question (synthetic Northstar Learning environment)..."
-        )
+        with st.form("student_query_input_form", clear_on_submit=True):
+            in_col, btn_col = st.columns([4.2, 1.1])
+            with in_col:
+                user_query = st.text_input(
+                    "Ask a student support question",
+                    placeholder="Ask a student support question (synthetic Northstar Learning environment)...",
+                    label_visibility="collapsed",
+                )
+            with btn_col:
+                send_clicked = st.form_submit_button("Send", type="primary", use_container_width=True)
 
         # Execute either a clicked scenario or typed message
         active_query: str | None = None
@@ -109,7 +116,7 @@ def render_support_assistant(
             active_scenario_key = triggered_scenario
             # Start a fresh thread when launching a standalone scenario for crisp demos
             st.session_state["chat_messages"] = []
-        elif user_query and user_query.strip():
+        elif send_clicked and user_query and user_query.strip():
             active_query = user_query.strip()
 
         if active_query:

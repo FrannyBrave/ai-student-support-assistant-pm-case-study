@@ -55,6 +55,14 @@ section[data-testid="stSidebar"] {
 section[data-testid="stSidebar"] * {
     color: #E2E8F0;
 }
+section[data-testid="stSidebar"] code {
+    background-color: #1E293B !important;
+    color: #93C5FD !important;
+    border: 1px solid #334155;
+    padding: 0.12rem 0.38rem;
+    border-radius: 5px;
+    font-size: 0.78rem;
+}
 section[data-testid="stSidebar"] .stRadio > div {
     gap: 0.3rem;
 }
@@ -135,7 +143,10 @@ section[data-testid="stSidebar"] .stButton button:hover {
     border-radius: 11px;
     padding: 0.95rem 1.1rem;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    height: 100%;
+    min-height: 148px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 .edu-kpi-label {
     font-size: 0.76rem;
