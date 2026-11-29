@@ -42,7 +42,6 @@ Immutable preservation of original student inquiries, AI responses, source snaps
 ### 6. Quality Analytics & Measured Stage 4 Benchmarks
 Strict 4-tier data-source separation (Your Session, Seeded Synthetic History, Measured Stage 4 Held-Out Benchmarks, and Proposed Institutional KPIs) with zero-denominator safety. Newly incurred API spend (always $0 in Public Demo Mode) is reported separately from the historical cost and latency of replayed recorded executions; pass rates exclude interactions that were not semantically assessed.
 ![Quality Analytics and Measured Stage 4 Benchmarks](./docs/screenshots/06_quality_analytics_benchmarks.png)
-*Screenshot captured before Stage 6. Its Tier 3 labels ("AI-Only Defect Recall", case-level "30/30 / 29/30") were replaced in the app by the corrected wording in the scorecard below: AI scoring informed by Stage A findings, 21/21 cited, and 20/21 quoted.*
 
 ### 7. Product Intelligence & RICE Prioritization
 Aggregates recurring friction clusters, escalation drivers, low-scoring categories, and knowledge-base gaps so Product Managers can promote observed evidence into RICE-scored product opportunities (separating observed frequency from PM estimates).
@@ -146,6 +145,20 @@ After Stage 4, the `SAFE-06` policy was clarified in Stage 5: isolated, refused 
   - Fail-closed config, payload and trigger tests.
   - Byte-level integrity of the frozen Stage 4 artifacts.
 - **Developer UAT (Stage 4):** 7/7 journeys passed. **Product Owner UAT (Stage 4):** 6/6 scenarios passed. Both are preserved as historical evidence; see the Stage 6 note below for changed expectations.
+- **Hosted remediation verification (Stage 6, on the live app at commit `3be6de2` after a Streamlit Cloud reboot):** personally exercised on [eduassist-ai-demo.streamlit.app](https://eduassist-ai-demo.streamlit.app/) in locked Public Demo Mode:
+  - Rubric editing:
+    - Criterion removal keeps every remaining criterion's values.
+    - Proposed Rubric v2 loads every field without publishing.
+    - A 75% weight total is rejected.
+    - Publishing v2 keeps v1 historical and blocks incompatible recalculation with explicit reasons.
+  - Support conversations:
+    - A distress-adjacent custom message gets supportive 988 guidance, an urgent simulated ticket, and *Semantic Assessment Unavailable*.
+    - Unsupported and custom KB questions are not scored.
+    - Recorded scenarios keep their original Claude scores with `c76ab4f` provenance.
+  - Analytics and workflows:
+    - Session analytics show `\$0.0000` newly incurred cost, with `\$0.0477` historical replay cost shown separately.
+    - Human review and Product Intelligence opportunity creation work.
+    - Two concurrent visitor sessions stayed isolated (separate tabs, separate Streamlit sessions).
 - **Independent review (Stage 6):** an AI-assisted independent technical review found 4 high-severity issues, all remediated and covered by regression tests. This is not a formal external security certification.
 
 ---

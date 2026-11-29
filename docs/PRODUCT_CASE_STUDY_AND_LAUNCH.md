@@ -147,6 +147,24 @@ EduAssist AI is publicly deployed on Streamlit Community Cloud at [https://eduas
 - **Full Five-View Hosted Functional Verification (Visitor A, `web_459272c41b0e`):** Verified Routine KB & Jordan's Exam-Week Quiz (`Recorded Claude Trace`, `SIM-TKT-*`, `KB-002`/`KB-005` verified quotes, `100.0/100 PASS`), custom inquiry (`Deterministic Fallback`, `KB-011`; *Stage 6 note: custom inquiries now report "Semantic Assessment Unavailable" instead of a heuristic score*), invalid rubric weight (`95%`) rejection, immutable Rubric `v2` publishing & compatible recalculation on `hist-008`, incompatible Rubric `v3` (`clarity_check`) recalculation block, Proposed Rubric v2 non-calibrated disclosure, Knowledge Base (18 articles) & Workflow Rules (`SAFE-01`–`SAFE-06`; `SAFE-07` added in Stage 6), Human Review dual-judgment submission (`APPROVED` + `AGREE`), strict 4-tier Analytics separation (including Tier 3 Frozen Stage 4 Benchmarks), Product Intelligence RICE opportunity creation (`opp-87ff289748`, RICE `4.8`), and CSV export (`eduassist_product_opportunities.csv`).
 - **Cross-Visitor Session Isolation (Visitor B, `web_9dbc9910f682`):** Verified in an independent browser context that Visitor B started cleanly at baseline (`Active Rubric v1`, `0` session inquiries, `4` seeded review items, `2` seeded opportunities) with zero visibility into Visitor A's rubric versions, interactions, review notes, or created opportunity.
 
+### Stage 6 Hosted Remediation Verification (Live App, Commit `3be6de2`)
+After the independent review and a Streamlit Cloud reboot, the live app was re-tested in locked Public Demo Mode with no API calls:
+
+| # | Hosted retest | Result |
+|---|---|---|
+| 1 | Remove the middle criterion (Policy Adherence) | PASS: the remaining 4 criteria keep their own names, weights, scales, descriptions and instructions |
+| 2 | Load Proposed Rubric v2 | PASS: every field matches `rubric_v2_example.json`; labeled "not yet live-calibrated; not published"; the version count stays 1 |
+| 3 | Publish a 75% weight total | PASS: rejected ("must sum to 100%"); no new version |
+| 4 | Publish v2, then compare v1 history | PASS: v1 marked historical/immutable; v1 → v2 recalculation blocked with the changed descriptions and instructions listed |
+| 5 | Distress-adjacent and unsupported custom inquiries | PASS: supportive 988 guidance, urgent simulated ticket, explicit "no real services contacted"; unsupported question escalated as a knowledge gap |
+| 6 | Custom deterministic answers | PASS: "Semantic Assessment Unavailable", no score, the checks actually performed are listed |
+| 7 | Recorded scenarios (1 and 3) | PASS: original Claude scores (100/100) with `c76ab4f` / `responder-v1.1` / `evaluator-v1.1` provenance |
+| 8 | Replay telemetry | PASS: `\$0.0000` newly incurred, 0 tokens; historical `\$0.0477` and 22.3 s shown separately; pass rate 2/2 with 1 unassessed interaction excluded |
+| 9 | Public Demo restrictions | PASS: "Public Demo (No Paid API)" badge; no-AI-calls labels; replays only |
+| 10 | Human review and Product Intelligence | PASS: review recorded (backlog 0, agreement 1/1); data-based cluster text; opportunity prefilled with observed frequency and evidence IDs, then saved |
+
+**Cross-visitor isolation:** a second concurrent session (separate tab and Streamlit session) started at Rubric v1, with an empty Tier 1 and 2 seeded opportunities. It could not see the first visitor's v2 publish, interactions, review, or new opportunity.
+
 ### Proposed Institutional Pilot & 30-Day Adoption Strategy *(Hypothetical — Distinct from Public Demo)*
 > **Important Boundary:** The completed launch above is a **public synthetic portfolio demonstration**. No real institutional pilot, deployment, or commercial contract has occurred. The plan below defines how EduAssist AI would be introduced to a target education provider.
 
