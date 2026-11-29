@@ -127,7 +127,19 @@ All live Stage 4 evaluations were executed under a cumulative ledger ([stage4_bu
   - Distress, extension, submission-status and other-student-records paraphrases now escalate.
   - In Scenario 6, session analytics show `\$0` newly incurred cost, with the recorded Stage 4 cost shown separately as history.
   - The recorded demo scenarios still replay their original Claude scores.
-  - A brief focused owner retest of scenarios 2, 3 and 6 is recommended.
+  - A focused owner retest was therefore run after remediation (below).
+- **Post-Remediation Product Owner Retests (Stage 6 hosted build, Personally Executed by Francesca Djoufack):** **3 / 3 passed**, 0 defects reported:
+  1. Student support & deterministic fallback — **PASS**
+  2. Rubric editing & integrity (criterion removal, Proposed Rubric v2 loading) — **PASS**
+  3. Analytics & replay telemetry — **PASS**
+- **Final Hosted Remediation Retests:** **10 / 10 passed** (see Section 6), plus cross-visitor session isolation.
+- **Independent AI-Assisted Review (Stage 6):**
+  - 19 findings (4 high · 4 medium · 10 low · 1 informational). All 18 actionable findings were addressed; the informational finding is documented as benchmark limitations.
+  - Final verdict: **APPROVED WITH MINOR NON-BLOCKING IMPROVEMENTS**, with **0 remaining publication blockers**.
+  - This was not a formal external security certification.
+  - Two minor wording observations are retained as documented, non-blocking improvements:
+    - The ambiguous "Safety Patterns: None Triggered" Stage A badge.
+    - Unlabeled retrieved-but-not-cited source snapshots.
 
 ### Evidence-Driven Stage 5 Refinements (Verified Offline; Frozen Stage 4 Artifacts Preserved)
 Clearly separating **(1) Frozen Measured Stage 4 Baseline (`c76ab4f`)**, **(2) Offline-Verified Stage 5 Engineering Refinements**, and **(3) Proposed Rubric v2 (Not Yet Live-Calibrated)**:

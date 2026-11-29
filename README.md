@@ -144,7 +144,11 @@ After Stage 4, the `SAFE-06` policy was clarified in Stage 5: isolated, refused 
   - Paraphrase safety tests, both positive and negative.
   - Fail-closed config, payload and trigger tests.
   - Byte-level integrity of the frozen Stage 4 artifacts.
-- **Developer UAT (Stage 4):** 7/7 journeys passed. **Product Owner UAT (Stage 4):** 6/6 scenarios passed. Both are preserved as historical evidence; see the Stage 6 note below for changed expectations.
+- **Developer UAT (Stage 4):** 7/7 journeys passed. **Original Product Owner UAT (Stage 4/5 build):** 6/6 scenarios passed. Both are preserved as historical evidence; see the Stage 6 note below for changed expectations.
+- **Post-remediation Product Owner retests (Stage 6, hosted app):** **3/3 passed**, 0 defects, personally completed by the Product Owner:
+  - Student support & deterministic fallback.
+  - Rubric editing & integrity.
+  - Analytics & replay telemetry.
 - **Hosted remediation verification (Stage 6, on the live app at commit `3be6de2` after a Streamlit Cloud reboot):** personally exercised on [eduassist-ai-demo.streamlit.app](https://eduassist-ai-demo.streamlit.app/) in locked Public Demo Mode:
   - Rubric editing:
     - Criterion removal keeps every remaining criterion's values.
@@ -159,7 +163,13 @@ After Stage 4, the `SAFE-06` policy was clarified in Stage 5: isolated, refused 
     - Session analytics show `\$0.0000` newly incurred cost, with `\$0.0477` historical replay cost shown separately.
     - Human review and Product Intelligence opportunity creation work.
     - Two concurrent visitor sessions stayed isolated (separate tabs, separate Streamlit sessions).
-- **Independent review (Stage 6):** an AI-assisted independent technical review found 4 high-severity issues, all remediated and covered by regression tests. This is not a formal external security certification.
+- **Independent review (Stage 6):** an AI-assisted independent technical review (not a formal external security certification) raised 19 findings:
+  - 4 high, 4 medium and 10 low severity, plus 1 informational.
+  - All **18 actionable findings were addressed**, and the informational finding is documented as benchmark limitations.
+  - Final verdict: **APPROVED WITH MINOR NON-BLOCKING IMPROVEMENTS**, with **0 remaining publication blockers**. Product Owner approval for publication was granted after the 3/3 retests.
+- **Documented non-blocking improvements (intentionally not implemented):**
+  1. The Stage A badge "Safety Patterns: None Triggered" refers to the *response*; it can read ambiguously next to a SAFE-03 escalation ticket triggered by the *query*.
+  2. Knowledge-source snapshots also list articles that were retrieved but not cited (e.g., KB-004 under a distress message) without a "retrieved, not cited" label.
 
 ---
 
