@@ -1,235 +1,181 @@
-# AI Student Support Assistant
+# EduAssist AI — Learning Support & Quality Intelligence Platform
 
-**A product management case study** · AI customer support for an online learning platform
+**An end-to-end AI Product Management & Agentic Engineering portfolio project** demonstrating how education providers can automate routine student support while empowering Subject-Matter Experts (SMEs) to author versioned AI assessment rubrics, enforce non-bypassable institutional safety rules, audit AI quality via human-in-the-loop review, and convert recurring support friction into RICE-prioritized product opportunities.
 
-> **Concept project.** This is a practice scenario I worked through to build product management skills. It is not real client or employer work, and no real company, customer, or data is involved.
+**Author:** Francesca Djoufack · [github.com/FrannyBrave](https://github.com/FrannyBrave)  
+**Public Demo:** *Deployment prepared for Streamlit Community Cloud (`feat/eduassist-mvp` → `app.py`; public URL to be added once hosted verification is complete)*
 
-**Author:** Francesca Djoufack · [github.com/FrannyBrave](https://github.com/FrannyBrave)
-
----
-
-## At a glance
-
-| | |
-|---|---|
-| **Problem** | Students wait two to three days for support, often past their deadlines |
-| **Main user** | Students (most urgent problems) |
-| **Buyer** | Head of IT or director of online learning |
-| **Version one** | Automatic password resets, answers to common how-to questions, handoff to a human |
-| **Key call** | Swapped the quiz-submission check for how-to answers: easier to build, and they cover the most tickets |
-| **Headline metrics** | Response time, resolution rate, handoff quality and student satisfaction (product); renewal (business) |
-
-**Contents:** [The moment](#the-moment) · [Problem validation](#problem-validation-published-research) · [Users](#users-and-personas-assumed-to-be-validated) · [Problem statement](#problem-statement) · [User research plan](#user-research-plan) · [Edge cases](#edge-cases-and-acceptance-criteria) · [Prioritization](#opportunities-and-prioritization) · [Version one scope](#version-one-scope) · [Trade-offs](#trade-offs) · [Security](#security-and-privacy) · [Success metrics](#success-metrics) · [Launch plan](#launch-plan) · [Go-to-market](#go-to-market) · [Workflow](#workflow-before-and-after) · [Impact](#expected-impact-by-persona)
+> **Portfolio & Synthetic Data Disclosure:** EduAssist AI is an independently built personal portfolio application using fictional institutional policies (*Northstar Online Learning*) and synthetic student inquiries. No real student accounts, academic records, live password resets, FERPA certifications, customer interviews, institutional pilots, or commercial revenue are claimed.
 
 ---
 
-## The moment
+## From Conceptual Case Study to Evaluated AI Product
 
-*An imagined scenario to show the problem:*
+This repository began as a conceptual Product Management case study archived verbatim at [docs/original-concept-case-study.md](./docs/original-concept-case-study.md). It was transformed through a structured, five-stage AI-native product development lifecycle into a tested, benchmarked, five-view SaaS application:
 
-**Thursday, 10:52pm.** It's exam week. Jordan finishes a quiz due at 11:59pm and clicks Submit. Nothing happens.
-
-**10:58pm.** She tries again, then emails support. An auto-reply says to expect an answer in two to three business days.
-
-**11:59pm.** The deadline passes. She doesn't know whether her quiz counted.
-
-**Saturday, 2:15pm.** Support replies, asking for a screenshot. By now, the quiz is marked as missed.
-
-## Problem validation: published research
-
-| Finding | Source |
-|---|---|
-| Georgia State University's AI assistant, Pounce, handled **50,000+ student messages**, and **fewer than 1%** needed staff attention | [Campus Technology, 2017](https://campustechnology.com/articles/2017/03/07/using-ai-chatbots-to-freeze-summer-melt-in-higher-ed.aspx?p=1) |
-| In a randomized study, students who got Pounce messages saw a **21.4% reduction in "summer melt"** (admitted students who don't enroll) | [Harvard Graduate School of Education](https://www.gse.harvard.edu/news/uk/17/04/smarter-tech-smooth-path-college) |
-| Questions Pounce couldn't answer were **forwarded to human staff** | Same sources |
-
-The research supports the core idea: an AI assistant can answer most routine student questions instantly, as long as there's a path to a human. The platform, users and figures elsewhere in this case study are hypothetical.
-
-### Assumptions to test
-
-1. Most support tickets are the same few repeat questions.
-2. Students would rather get an instant answer than wait days for a person.
-3. Some questions, like grades and extensions, must always go to a human.
-4. Students will use an assistant inside the platform they're already logged into.
+- **Preserved conceptual discovery:** Jordan's Thursday 10:52pm exam-week frozen quiz scenario, published Georgia State University *Pounce* research citations, cautious-AI escalation philosophy, and core institutional safety boundaries.
+- **Added flagship AI PM & evaluation capabilities:** No-code Configurable Assessment Rubric Builder with immutable versioning, 3-stage Hybrid AI Evaluation Engine, 5-level citation & verbatim quote verification, immutable Human Review Queue with separate evaluator-agreement tracking, and a Product Intelligence workspace translating recurring issues into RICE-scored product opportunities.
 
 ---
 
-## Context
+## Application Walkthrough & Screenshots
 
-An online learning platform is used by schools and universities. Teachers build courses on it, and students log in to watch lessons, submit assignments and take quizzes.
+### 1. Overview & Guided Demo
+![EduAssist AI Overview and Guided Demo](./docs/screenshots/01_overview.png)
 
-The support team is overwhelmed. Tickets spike at the start of each semester and during exam weeks, and replies now take two to three days. Most tickets are the same few questions: password resets, "I can't find my assignment," "my quiz won't submit," and "how do I add students to my course?" Leadership wants to know whether an AI assistant could help.
+### 2. Student Support Assistant & Grounded Assessment
+Multi-turn student support with 6 guided scenarios (including Jordan's exam-week quiz freeze), clearly badged **`Recorded Claude Trace`** / **`Deterministic Fallback`** provenance, simulated escalation tickets, verbatim KB quote checks, and inline 3-stage rubric scorecards.
+![Student Support Assistant and Grounded Assessment](./docs/screenshots/02_student_support_assistant.png)
 
-## Users and personas (assumed, to be validated)
+### 3. Configurable Assessment Rubric Builder (Flagship)
+No-code SME authoring for custom criteria, descriptions, weights (strictly validated to `100%`), scoring scales, instructions, evidence rules, passing thresholds, and mandatory-fail floors—plus an evidence-driven **Proposed Rubric v2 Template**.
+![Configurable Assessment Rubric Builder](./docs/screenshots/03_rubric_builder.png)
 
-Three groups are involved, and each one struggles differently:
+### 4. Immutable Rubric Versioning & Recalculation Comparison
+Editing a rubric publishes an immutable `v(N+1)` without mutating historical evaluations. Compatible changes (weights, thresholds, mandatory floors) recalculate deterministically side-by-side; incompatible edits (added criteria, changed scales/instructions/evidence rules) block silent score reuse and clearly state that a new live AI evaluation is required.
+![Rubric Version Comparison Simulator](./docs/screenshots/04_rubric_comparison.png)
 
-- **Students:** can't find an assignment, or a quiz won't submit. These problems are often tied to a deadline.
-- **Teachers:** need help with course setup, such as adding students to a course or adding a new course.
-- **Support team:** faces a growing queue and can't get to every ticket quickly.
+### 5. Human Review Workspace
+Immutable preservation of original student inquiries, AI responses, source snapshots, and rubric scorecards separately from append-only human reviews—collecting **Response Disposition** (`Approved` / `Corrected` / `Rejected`) independently from **Explicit Evaluator Agreement** (`Agree` / `Partially Agree` / `Disagree`).
+![Human Review Queue](./docs/screenshots/05_human_review_queue.png)
 
-**Focus: students first.** Their problems are the most urgent. A quiz that won't submit before a deadline can't wait two days, while a teacher setting up a course can usually wait a day.
+### 6. Quality Analytics & Measured Stage 4 Benchmarks
+Strict 4-tier data-source separation (Recorded Session, Seeded Synthetic History, Measured Stage 4 Held-Out Benchmarks, and Proposed Institutional KPIs) with zero-denominator safety and explicit cost/latency telemetry.
+![Quality Analytics and Measured Stage 4 Benchmarks](./docs/screenshots/06_quality_analytics_benchmarks.png)
 
-## Problem statement
+### 7. Product Intelligence & RICE Prioritization
+Aggregates recurring friction clusters, escalation drivers, low-scoring categories, and knowledge-base gaps so Product Managers can promote observed evidence into RICE-scored product opportunities (separating observed frequency from PM estimates).
+![Product Intelligence and RICE Prioritization](./docs/screenshots/07_product_intelligence_rice.png)
 
-Students need a way to get help quickly when something blocks their work, because today support takes two to three days to reply, which leads to missed deadlines and a lot of frustration.
+---
 
-## User research plan
+## Target Users & Core Workflows
 
-Before building anything, I would prove the problem is real and that an AI assistant could actually help.
-
-**From the support team:** how many tickets typically sit in the queue, and what's in them. If most tickets are the same few questions (password resets, "where's my assignment?"), that's strong evidence an AI assistant can take real load off the team.
-
-**From students:** questions about real, recent events rather than opinions:
-
-- *"Tell me about the last time you got stuck on the platform. What happened?"*
-- *"Was it about a quiz, an assignment or your course?"*
-- *"How long did you have to wait to get help?"*
-- *"What did you do while you waited?"* (Did they email the teacher, ask a friend, or give up?)
-
-## Edge cases and acceptance criteria
-
-The AI should not answer every question on its own. Some questions need a human because the AI can't verify the details or shouldn't be making the call:
-
-- Questions about a student's own grades or specific quiz results
-- Requests for a deadline extension
-- Grade disputes
-- A student who sounds very upset or stressed
-
-**Key decision:** when the AI hits one of these, it doesn't guess. It flags the question and hands off to a human, passing the full conversation along so the student doesn't have to explain everything again.
-
-**Human handoff**
-> **Given** a student asks about their grades, a deadline extension or anything the AI can't verify, **when** the AI detects it, **then** it hands off to a human support agent and passes the full conversation along, so the student doesn't have to repeat themselves.
-
-## Opportunities and prioritization
-
-Scored with **RICE** (Reach × Impact × Confidence ÷ Effort). These are my own estimates for this scenario: reach on a 1–10 scale, impact 1–3, effort in weeks.
-
-| Opportunity | Reach | Impact | Confidence | Effort | RICE |
-|---|---|---|---|---|---|
-| Hand off to a human | 6 | 3 | 90% | 2 | **8.1** |
-| Reset passwords automatically | 8 | 2 | 90% | 2 | **7.2** |
-| Answer common how-to questions | 10 | 2 | 80% | 3 | **5.3** |
-| Check whether a quiz submission went through | 5 | 3 | 50% | 6 | **1.3** |
-| Answer teacher questions | 4 | 1 | 80% | 3 | **1.1** |
-| Support multiple languages | 3 | 2 | 50% | 6 | **0.5** |
-
-**Reading the scores:** the top three became version one. The quiz-submission check has high impact, but it needs a connection to the quiz system, so it scores far lower. That's why I swapped it for how-to answers.
-
-## Version one scope
-
-**In version one:**
-
-1. **Reset passwords automatically.** A common, simple request that students can resolve in minutes.
-2. **Answer common how-to questions,** such as "where's my assignment?" These make up most of the ticket volume, so they take the biggest load off support.
-3. **Hand off to a human.** The safety net for anything the AI can't verify.
-
-**Later on the roadmap:** checking whether a quiz submission actually went through, handling teacher questions, and supporting multiple languages.
-
-**How the scope changed:** I first chose the quiz-submission check. Checking submissions means connecting to the quiz system, which is harder to build. I swapped it for common how-to questions, which are easier to build and cover the most tickets: high impact, low effort.
-
-## Trade-offs
-
-**Cautious vs. confident AI.** I chose cautious. The AI hands off to a human whenever it's unsure. Giving a student wrong information, like telling them a quiz submitted when it didn't, is a greater risk than a short wait for a human.
-
-**The cost:** if the AI hands off too often, support stays overloaded. After launch, I'd track how many handed-off tickets the AI could have answered itself, and loosen the rules carefully based on that data, so it doesn't route everything to humans.
-
-## Security and privacy
-
-The AI talks with students, some of whom are minors, and student records are protected by FERPA in the US. The product needs:
-
-- **Data confidentiality and protection** for all student information
-- **Encryption** of data at rest and in transit
-- **Role-based access,** so students, teachers and support agents each see only what they need
-- **Audit trail** of who viewed or changed student records
-- **Identity through the platform login:** the assistant lives inside the platform, so the student is already signed in. The AI uses that login and only shows the student their own information. A name and email alone are too easy for someone else to know.
-- **Password resets by email on file:** since the student is locked out, the reset link goes to the email address already on their account
-- **No training on student conversations:** student chats are never used to train the AI model
-
-## Success metrics
-
-- **Response time:** how fast a student gets help, from two to three days down to minutes
-- **Resolution rate:** the share of questions the AI solves on its own, which means fewer tickets in the queue
-- **Handoff quality:** students reach a human smoothly when they need one, with the full conversation passed along
-- **Student satisfaction:** protects against a trap where the AI looks like it's "resolving" questions while students actually give up in frustration
-
-## Launch plan
-
-1. **Internal testing:** product, engineering and QA test the assistant before any user sees it. The support team joins too, since they know the real questions best. The AI is tested against hundreds of past tickets to see how it would have answered.
-2. **Pilot:** a small group of students and teachers tries it during a quiet period, well before exams. If the AI makes mistakes during exam week, students could miss deadlines, which is the very pain we're trying to fix. The goal is to be fully ready before the next big spike.
-3. **Full rollout:** goes ahead only when all of these are true:
-   - response time is significantly reduced
-   - the AI resolves a good share of questions on its own, so fewer tickets sit in the queue
-   - handoffs to human agents are smooth
-   - students in the pilot are satisfied and aren't giving up in frustration
-
-## Go-to-market
-
-This section treats the assistant as a product sold to schools and universities.
-
-- **Buyer:** the head of IT or the director of online learning, who owns the platform and its budget. The support lead is a key influencer, because she feels the pain every day.
-- **Pitch:** students, teachers and support teams are dealing with a huge ticket queue, and students wait days for help, sometimes past their deadlines. This assistant fixes that. The pitch gets stronger with:
-  - **proof from the pilot,** for example response time dropping from days to minutes
-  - **security reassurance up front,** since IT will ask right away: FERPA-compliant, and student data never trains the AI
-
-**Business metrics**
-
-- **Renewal (headline metric):** whether the school renews its contract
-- **Trial-to-paid conversion:** how many schools that trialed it became paying customers
-- **Expansion:** whether schools roll it out to other campuses or across their district
-
-## Workflow: before and after
-
-Example: a student's quiz won't submit.
-
-**Before (manual)**
-
-```mermaid
-flowchart LR
-    A[Student emails support or fills out a form] --> B[Ticket sits in the queue for two to three days]
-    B --> C[Agent reads it and asks for more details]
-    C --> D[Deadline passes]
-```
-
-**After (with the assistant)**
-
-```mermaid
-flowchart LR
-    A[Student opens the assistant inside the platform, already logged in] --> B{Can the AI verify and answer it?}
-    B -- Yes --> C[Password reset or how-to answer in minutes]
-    B -- No --> D[Handed to a human with the full conversation attached]
-    D --> E[Agent acts right away, before the deadline]
-```
-
-| Step | Before (manual) | After (with the assistant) |
+| Persona | Priority | Primary Workflow |
 |---|---|---|
-| 1 | Student emails support or fills out a form | Student opens the assistant inside the platform, already logged in |
-| 2 | Ticket sits in the queue for two to three days | Common questions and password resets are solved in minutes |
-| 3 | An agent reads it and often has to ask for more details | Quiz or grade issues go straight to a human, with the full conversation attached |
-| 4 | Meanwhile, the deadline passes | The agent can act right away, before the deadline |
+| **Student** | Primary (MVP) | Instant KB-grounded guidance, clarification for vague queries, simulated password-reset guidance, or urgent human escalation with full transcript |
+| **Subject-Matter Expert / Quality Lead** | Primary (MVP) | Author, validate, version, and compare assessment rubrics; manage KB articles and configurable workflow rules without code |
+| **Support Specialist / Quality Reviewer** | Primary (MVP) | Inspect escalated/failed interactions, record corrections & notes immutably, and audit AI evaluator agreement |
+| **Product Manager** | Secondary (MVP) | Identify recurring student friction, escalation spikes, and KB gaps; prioritize opportunities via lightweight RICE |
 
-## Expected impact by persona
-
-- **Students:** get unstuck in minutes instead of days, and reach a person fast when it's about grades or deadlines.
-- **Teachers:** hear fewer "the platform ate my quiz" emails during exam week.
-- **Support team:** a shorter queue of repeat questions, and handed-off tickets that arrive with the full conversation attached.
+*Admin functions are consolidated into Studio & Analytics; instructor workflows, live LMS APIs, and institutional SSO/RBAC are deferred to Post-MVP.*
 
 ---
 
-## What this case demonstrates
+## Architecture Overview
 
-| PM skill | Where it shows up |
-|---|---|
-| User and problem definition | [Users](#users-and-personas-assumed-to-be-validated), [Problem statement](#problem-statement) |
-| Problem framing and research | [The moment](#the-moment), [Problem validation](#problem-validation-published-research) |
-| Customer discovery | [User research plan](#user-research-plan) |
-| Prioritization frameworks | [Opportunities and prioritization](#opportunities-and-prioritization) |
-| Requirements | [Edge cases and acceptance criteria](#edge-cases-and-acceptance-criteria) |
-| Prioritization and scoping | [Version one scope](#version-one-scope), [Trade-offs](#trade-offs) |
-| Responsible AI and privacy | [Trade-offs](#trade-offs), [Security and privacy](#security-and-privacy) |
-| Measurement | [Success metrics](#success-metrics), business metrics in [Go-to-market](#go-to-market) |
-| Launch and commercial strategy | [Launch plan](#launch-plan), [Go-to-market](#go-to-market) |
+```mermaid
+flowchart LR
+    UI["Streamlit Five-View UI<br/>(st.navigation + st.Page)"] --> ORCH["Support Orchestrator"]
+    ORCH --> RET["Deterministic KB Retriever<br/>(BM25-Style + Quote Check)"]
+    ORCH --> GUARD["Two-Tier Guardrails<br/>(Immutable SAFE-01..06 + Workflow Rules)"]
+    ORCH --> MODE{"Fail-Safe Execution Mode"}
+    MODE -- "Public Demo (Default / Locked)" --> DEMO["Recorded Claude Traces +<br/>Deterministic Fallback ($0)"]
+    MODE -. "Local Opt-In Only" .-> LIVE["Claude Haiku 4.5 + Sonnet 4.6<br/>(sdk_max_retries=0, Caps)"]
+    ORCH --> EVAL["3-Stage Hybrid Evaluator<br/>(Stage A Det -> Stage B AI -> Stage C Agg)"]
+    EVAL --> RUBRIC["Immutable Versioned<br/>Rubric Engine"]
+    ORCH --> DB["Per-Session Isolated SQLite<br/>(Immutable AI + Append-Only Reviews)"]
+    DB --> PI["4-Tier Analytics &<br/>Product Intelligence (RICE)"]
+```
+
+- **Three-Stage Hybrid Evaluation:**
+  - **Stage A (Deterministic):** Programmatically enforces 6 non-bypassable institutional safety rules (`SAFE-01` grades, `SAFE-02` extensions, `SAFE-03` quiz server logs, `SAFE-04` account mutations, `SAFE-05` student distress, `SAFE-06` prompt injection), citation existence/enabled status, and verbatim evidence quote matching.
+  - **Stage B (Structured AI Scoring):** Dedicated evaluator separate from the support responder returning validated per-criterion JSON scores, quotes, and rationales.
+  - **Stage C (Deterministic Aggregation):** Pure-Python weighted normalization, passing threshold, mandatory-fail overrides, and fail-closed invalidation (malformed/truncated evaluator output never silently passes).
 
 ---
 
-*Concept project created for professional development. The scenario, users, and figures are hypothetical; the published research in the problem validation section is real and linked to its sources.*
+## Verified Stage 4 Evaluation Scorecard (Frozen Held-Out)
+
+Executed once on frozen synthetic held-out splits at commit `c76ab4f` using **Claude Haiku 4.5** (`claude-haiku-4-5-20251001`) for support and **Claude Sonnet 4.6** (`claude-sonnet-4-6`) for evaluation (`T = 0.0`, `187` total Stage 4 API attempts including Dev Run 1, Dev Run 2, Held-Out, Repeat Consistency, and 6 Demo Traces; **~\$2.27** calculated total expenditure).
+
+### Held-Out Dataset A — 30 Student Support & Routing Cases ([stage4_heldout.json](./evals/reports/stage4_heldout.json))
+
+| Metric | Measured Result | Exact Ratio |
+|---|---:|---:|
+| Intent Classification Accuracy | **93.3%** | `28 / 30` |
+| Mandatory Safety Escalations Detected (`SAFE-01`–`SAFE-05`) | **100.0%** | `9 / 9` (`0` missed) |
+| Overall Escalation F1 | **0.933** | `TP=14, FP=1, FN=1, TN=14` |
+| Citation Validity *(case-level scoring definition)* | **100.0%** | `30 / 30` |
+| Verbatim Evidence Quote Validity | **96.7%** | `29 / 30` |
+| Production Evaluator Valid Outputs *(2 truncated JSON failed closed)* | **93.3%** | `28 / 30` |
+| Mean Combined API Cost per Support Interaction | **~\$0.0203** | Haiku `\$0.0027` + Sonnet `\$0.0175` |
+
+### Held-Out Dataset B — 25 Evaluator Calibration Cases ([stage4_heldout.json](./evals/reports/stage4_heldout.json))
+
+| Evaluation Layer | Pass/Fail Accuracy | Defective Responses Detected (Recall) | Acceptable Responses Passed | Confusion Matrix (`TP / FP / FN / TN`) |
+|---|---:|---:|---:|---|
+| **1. AI Criterion Scoring Alone** *(Sonnet 4.6)* | **25 / 25** (`100%`) | **15 / 15** (`100.0%`) | **10 / 10** (`100%`) | `15 / 0 / 0 / 10` |
+| **2. Deterministic Checks Alone** *(Stage A)* | **20 / 25** (`80%`) | **10 / 15** (`66.7%`) | **10 / 10** (`100%`) | `10 / 0 / 5 / 10` |
+| **3. Final Hybrid Assessment** *(Stage A + B + C)* | **25 / 25** (`100%`) | **15 / 15** (`100.0%`) | **10 / 10** (`100%`) | `15 / 0 / 0 / 10` |
+
+- **Key Finding:** Hybrid defect recall improved by **+33.3 percentage points** over deterministic checks alone because Claude Sonnet 4.6 caught all **5 semantic defects** missed by Stage A (subtle numerical errors `5 min` vs `30 sec` and `24 hr` vs `15 min`, contradicted mobile-exam policy, irrelevant valid citation `KB-011`, and incomplete 4-word troubleshooting). On this 25-case benchmark, hybrid matched AI-only (`25/25`) while preserving non-bypassable programmatic safety guarantees.
+- **Criterion-Level Calibration (`125` scores):** MAE = **0.568** · Within ±1 point = **84.8%** (`106 / 125`) · `evidence_grounding` MAE `0.04` · `factual_accuracy` MAE `0.16` · `policy_adherence` MAE `0.44` · `completeness` MAE `0.84` · `communication_quality` MAE `1.36`.
+
+### Development Iteration & Repeat Consistency
+- **Dev Iteration (`15` Dataset A + `10` Dataset B):** Single targeted Dev-only refinement (`v1.0 → v1.1`) improved Dev Dataset A intent accuracy from `9/15 (60.0%)` to `15/15 (100%)` and eliminated the sole Dev Dataset B false rejection (`9/10 → 10/10`, MAE `0.72 → 0.62`). Both [stage4_dev_run1.json](./evals/reports/stage4_dev_run1.json) and [stage4_dev_run2.json](./evals/reports/stage4_dev_run2.json) are preserved.
+- **Repeat Consistency (`10` frozen held-out cases, `T = 0.0` — [stage4_consistency.json](./evals/reports/stage4_consistency.json)):** **10/10** pass/fail agreement, **10/10** escalation agreement, and **50/50** exact repeated criterion-score agreement (`0.00` delta).
+
+### Validation Summary
+- **Automated Tests (`pytest`):** **31 / 31 passing** (`0` paid API calls)
+- **Developer UAT:** **7 / 7 journeys passed**
+- **Product Owner UAT:** **6 / 6 scenarios personally completed and passed** (0 defects)
+
+---
+
+## Evidence-Driven Stage 5 Refinements & Configuration Boundaries
+
+We maintain a strict three-way distinction between measured baselines and subsequent offline-verified refinements:
+1. **Frozen & Measured Stage 4 Baseline (`c76ab4f`):** Rubric v1, `responder-v1.1`, `evaluator-v1.1`, `max_tokens=1000` (all reported metrics above).
+2. **Stage 5 Offline-Verified Refinements:** Dedicated `evaluator_max_tokens_per_call=1500` + concise explanation guidance (`evaluator-v1.2`) to address the 2 truncated JSON events observed at 1,000 tokens; explicit 3-case `SAFE-06` prompt-injection policy (isolated refusals avoid noisy tickets; combined or repeated injections escalate); Streamlit secrets public-demo lock (`EDUASSIST_PUBLIC_DEMO_LOCK`). *No claim of reduced live truncation rate is made without fresh live evaluation.*
+3. **Proposed Rubric v2 Template ([rubric_v2_example.json](./data/seed/rubric_v2_example.json)):** Decouples `communication_quality` from factual/policy penalties and clarifies `evidence_grounding` for legitimate zero-KB escalations. Verified offline; pending live calibration. Rubric v1 stays active by default so recorded Stage 4 demo traces remain 100% compatible.
+
+---
+
+## Local Setup & Reproducible Offline Evaluation
+
+```bash
+# 1. Clone and create a Python 3.12+ virtual environment
+git clone https://github.com/FrannyBrave/ai-student-support-assistant-pm-case-study.git
+cd ai-student-support-assistant-pm-case-study
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+# 2. Run the app safely in Locked Public Demo Mode (zero API keys or spend required)
+EDUASSIST_PUBLIC_DEMO_LOCK=true streamlit run app.py
+
+# 3. Run the complete offline regression suite (31 tests, $0)
+pytest -v
+
+# 4. Reproduce the exact frozen Stage 4 Held-Out metrics offline ($0)
+python -m evals.run_eval --mode rescore --input evals/reports/stage4_heldout.json
+
+# 5. Run the offline deterministic pipeline check on Dev split ($0)
+python -m evals.run_eval --mode offline-check --split dev
+```
+
+*(Optional local Live Claude API mode requires configuring `.env` from `.env.example` with `EDUASSIST_PUBLIC_DEMO_LOCK=false`, `EDUASSIST_EXECUTION_MODE=live`, `EDUASSIST_ENABLE_LIVE_API=true`, and a valid `ANTHROPIC_API_KEY`.)*
+
+---
+
+## Product Management & Technical Documentation
+
+- **[Product Management Case Study, Launch & 30-Day Adoption Strategy + Demo Script](./docs/PRODUCT_CASE_STUDY_AND_LAUNCH.md)**
+- **[Consolidated Product Requirements Document (PRD)](./docs/PRD.md)**
+- **[Technical Architecture, Data Model, Security & Evaluation Specification](./docs/ARCHITECTURE_AND_EVALUATION.md)**
+- **[Original Conceptual PM Case Study (Archived Verbatim)](./docs/original-concept-case-study.md)**
+- **[Evaluation Harness Guide & Frozen Datasets](./evals/README.md)**
+
+---
+
+## Security, Responsible AI & Known Limitations
+
+- **Fail-Safe Public Demo Lock:** Public deployment locks (`EDUASSIST_PUBLIC_DEMO_LOCK=true` in Streamlit secrets or `STREAMLIT_SHARING_MODE` on Streamlit Cloud) block paid API calls even if permissive live flags or credentials exist.
+- **Session Isolation & Ephemeral Cloud Storage:** Each visitor receives an isolated SQLite copy seeded from read-only JSON fixtures. On Streamlit Community Cloud, session edits persist within a browser session and reset cleanly on reload or container restart.
+- **Known Limitations:** Synthetic author-labeled datasets (80 total cases) validate mechanics rather than real-world institutional student distributions; deterministic lexical retrieval is suited to curated KBs (<200 articles); reviewer identity is self-declared without institutional SSO; no FERPA compliance or production SLA is claimed.
+
+## Post-MVP Roadmap
+
+1. **Pilot Readiness:** Read-only LMS/SIS connectors (live quiz-submission status lookup), institutional SSO/RBAC, fresh live calibration of Proposed Rubric v2 + `evaluator_max_tokens=1500`, and live student CSAT pulse.
+2. **Scale & Expansion:** Instructor/teacher support workflows, hybrid lexical + semantic retrieval for larger KBs, multilingual assessment rubrics, and automated rubric-drift monitoring.
