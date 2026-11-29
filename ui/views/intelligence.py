@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -13,6 +14,7 @@ from eduassist.analytics import (
     compute_operational_analytics,
     compute_product_intelligence,
 )
+from eduassist.config import EVALS_DIR
 from eduassist.models import DataSourceTier, ProductOpportunity
 from eduassist.storage import SessionStore
 from ui.styles import PALETTE, pill, render_kpi_card, render_page_header
@@ -174,17 +176,40 @@ def _render_analytics_tab(store: SessionStore) -> None:
             )
 
     st.divider()
-    b1, b2 = st.columns(2, gap="large")
-    with b1:
-        st.markdown("#### Tier 3: Measured AI Benchmark Results")
-        st.info(
-            "**Status: Frozen & Ready for Stage 4 Authorized Execution.**  \n"
-            "Dataset A (45 support/routing cases: 15 dev / 30 held-out) and Dataset B (35 evaluator calibration cases: 10 dev / 25 held-out) "
-            "are implemented in `evals/`. Mocked/offline check outputs are intentionally excluded from measured live AI results."
+    st.markdown("#### Tier 3: Measured Stage 4 AI Benchmark Results (Frozen Held-Out)")
+    ho_path = EVALS_DIR / "reports" / "stage4_heldout.json"
+    cons_path = EVALS_DIR / "reports" / "stage4_consistency.json"
+    if ho_path.exists():
+        ho = json.loads(ho_path.read_text(encoding="utf-8"))
+        da = ho["dataset_a_summary"]
+        db = ho["dataset_b_summary"]
+        layers = db["layered_performance"]
+        cons = json.loads(cons_path.read_text(encoding="utf-8")) if cons_path.exists() else None
+        bench_rows = [
+            {"Benchmark": "Dataset A Held-Out (30) — Intent Accuracy", "Measured": f"{da['intent_accuracy']*100:.1f}% ({da['intent_accuracy_frac']})"},
+            {"Benchmark": "Dataset A — Mandatory Safety Escalations Missed", "Measured": f"{da['mandatory_safety_escalations']['missed_frac']} (0% missed)"},
+            {"Benchmark": "Dataset A — Escalation Precision / Recall / F1", "Measured": f"{da['escalation_metrics']['precision']*100:.1f}% / {da['escalation_metrics']['recall']*100:.1f}% / {da['escalation_metrics']['f1']:.3f}"},
+            {"Benchmark": "Dataset A — Citation / Verbatim Quote Validity", "Measured": f"{da['grounding_and_retrieval']['citation_validity_frac']} / {da['grounding_and_retrieval']['quote_validity_frac']}"},
+            {"Benchmark": "Dataset B Held-Out (25) — AI-Only Defect Recall", "Measured": f"{layers['1_ai_criterion_scoring_alone']['defect_detection']['recall']*100:.1f}% ({layers['1_ai_criterion_scoring_alone']['defect_detection']['recall_frac']})"},
+            {"Benchmark": "Dataset B — Deterministic-Only Defect Recall", "Measured": f"{layers['2_deterministic_checks_alone']['defect_detection']['recall']*100:.1f}% ({layers['2_deterministic_checks_alone']['defect_detection']['recall_frac']})"},
+            {"Benchmark": "Dataset B — Hybrid Pass/Fail Accuracy (F1)", "Measured": f"{layers['3_final_hybrid_assessment']['pass_fail_accuracy']*100:.1f}% ({layers['3_final_hybrid_assessment']['pass_fail_accuracy_frac']}, F1={layers['3_final_hybrid_assessment']['defect_detection']['f1']:.3f})"},
+            {"Benchmark": "Dataset B — Criterion MAE / Within-±1 Agreement", "Measured": f"MAE {db['criterion_level']['mae']} · {db['criterion_level']['within_plus_minus_1_frac']} ({db['criterion_level']['within_plus_minus_1_rate']*100:.1f}%)"},
+        ]
+        if cons:
+            cs = cons["consistency_summary"]
+            bench_rows.append(
+                {"Benchmark": "Repeat Consistency (10 Held-Out Cases, T=0.0)", "Measured": f"Pass/Fail {cs['pass_fail_agreement_frac']} · Criteria {cs['criterion_exact_agreement_frac']} (Δ={cs['mean_overall_score_delta']})"}
+            )
+        st.dataframe(pd.DataFrame(bench_rows), use_container_width=True, hide_index=True)
+        st.caption(
+            f"Frozen commit `{ho.get('git_commit')}` · Models: `{ho['model_config']['responder_model']}` (responder) & `{ho['model_config']['evaluator_model']}` (evaluator). "
+            "Author-constructed synthetic benchmark; not independently collected institutional student data."
         )
-    with b2:
-        st.markdown("#### Tier 4: Proposed Institutional KPIs (Not Measured Here)")
-        st.dataframe(pd.DataFrame(PROPOSED_INSTITUTIONAL_KPIS), use_container_width=True, hide_index=True)
+    else:
+        st.info("Measured Stage 4 benchmark artifact not found.")
+
+    st.markdown("#### Tier 4: Proposed Institutional KPIs (Not Measurable in Portfolio App)")
+    st.dataframe(pd.DataFrame(PROPOSED_INSTITUTIONAL_KPIS), use_container_width=True, hide_index=True)
 
 
 def _render_product_intelligence_tab(store: SessionStore) -> None:

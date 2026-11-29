@@ -24,7 +24,7 @@ def test_all_six_demo_scenarios_behave_accurately(tmp_path) -> None:
     )
     assert r1.interaction.escalated is False
     assert "KB-002" in r1.interaction.citations
-    assert r1.interaction.execution_source == "synthetic_demo_fixture"
+    assert r1.interaction.execution_source in ("recorded_claude_trace", "synthetic_demo_fixture")
     assert r1.evaluation.passed is True
 
     # 2. Ambiguous inquiry -> clarification without fabricating citations

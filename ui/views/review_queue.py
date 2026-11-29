@@ -147,23 +147,18 @@ def render_review_queue(store: SessionStore) -> None:
             for r in revs:
                 disp_tone = "success" if r.response_disposition == "approved" else ("warning" if r.response_disposition == "corrected" else "danger")
                 agr_tone = "success" if r.evaluator_agreement == "agree" else ("warning" if r.evaluator_agreement == "partially_agree" else "danger")
-                st.markdown(
-                    f"""
-                    <div class="edu-card" style="padding:0.8rem 1rem;">
-                        <div>
-                            <strong>{html.escape(r.reviewer_name)}</strong>
-                            <span style="font-size:0.8rem; color:#64748B;">· {html.escape(r.created_at)}</span>
-                        </div>
-                        <div style="margin:0.35rem 0;">
-                            {pill(f"Response: {r.response_disposition.upper()}", disp_tone)}
-                            {pill(f"Evaluator Agreement: {r.evaluator_agreement.replace('_', ' ').upper()}", agr_tone)}
-                        </div>
-                        {f'<div style="font-size:0.86rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.55rem 0.75rem; margin:0.4rem 0;"><strong>Corrected Response:</strong><br/>{html.escape(r.corrected_response)}</div>' if r.corrected_response else ''}
-                        {f'<div style="font-size:0.84rem; color:#475569;"><strong>Notes:</strong> {html.escape(r.notes)}</div>' if r.notes else ''}
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                with st.container(border=True):
+                    st.markdown(
+                        f"**{html.escape(r.reviewer_name)}** · <span style='font-size:0.8rem; color:#64748B;'>{html.escape(r.created_at)}</span><br/>"
+                        + pill(f"Response: {r.response_disposition.upper()}", disp_tone)
+                        + pill(f"Evaluator Agreement: {r.evaluator_agreement.replace('_', ' ').upper()}", agr_tone),
+                        unsafe_allow_html=True,
+                    )
+                    if r.corrected_response:
+                        st.markdown("**Corrected Response:**")
+                        st.info(r.corrected_response)
+                    if r.notes:
+                        st.markdown(f"**Notes:** {r.notes}")
 
         # Record new human review decision
         st.markdown("#### Record Human Review Decision")
