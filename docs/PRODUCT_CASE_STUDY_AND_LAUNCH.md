@@ -2,7 +2,7 @@
 
 **Author:** Francesca Djoufack (Product Owner & AI-Native Builder)  
 **Product:** EduAssist AI — Learning Support & Quality Intelligence Platform  
-**Live Public Demo (Verified):** [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/)  
+**Live Public Demo:** [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/)  
 **Repository:** [github.com/FrannyBrave/ai-student-support-assistant-pm-case-study](https://github.com/FrannyBrave/ai-student-support-assistant-pm-case-study)  
 **Original Conceptual Baseline:** Preserved verbatim at [original-concept-case-study.md](./original-concept-case-study.md)
 
@@ -43,7 +43,7 @@ The original conceptual case study ([original-concept-case-study.md](./original-
 
 | Capability | Original Concept | Reassessed RICE | MVP Decision |
 |---|---|---:|---|
-| Deterministic Safety Guardrails & Human Escalation | Yes (8.1) | **11.4** | **Must-Have** (`SAFE-01`–`SAFE-06`) |
+| Deterministic Safety Guardrails & Human Escalation | Yes (8.1) | **11.4** | **Must-Have** (`SAFE-01`–`SAFE-07`) |
 | Simulated Password-Reset Guidance & Ticket Flow | Reframed (was 7.2) | **11.4** | **Must-Have (Reframed for safety)** |
 | Grounded How-To Support + Citation/Quote Checks | Yes (5.3) | **8.5** | **Must-Have** |
 | Configurable Assessment Rubric Builder & Versioning | New (Flagship) | **7.6** | **Must-Have** |
@@ -55,7 +55,7 @@ The original conceptual case study ([original-concept-case-study.md](./original-
 
 ### Major Product Tradeoffs
 1. **Simulated vs. Live Password Resets:** Replaced live account mutations from the original concept with clearly labeled *Simulated Password-Reset Guidance* enforcing identity-verification rules without touching real accounts or sending external emails.
-2. **Cautious Escalation vs. Aggressive Deflection:** Immutable safety rules (`SAFE-01`–`SAFE-06`) always override rubric weights—accepting slightly higher escalation volume rather than risking fabricated quiz confirmations or unauthorized extensions.
+2. **Cautious Escalation vs. Aggressive Deflection:** Fixed safety policies (`SAFE-01`–`SAFE-07`) always override rubric weights when their recognized patterns trigger—accepting slightly higher escalation volume rather than risking fabricated quiz confirmations or unauthorized extensions. Pattern-based detection is not exhaustive, which is why human review remains part of the design.
 3. **Deterministic Lexical Retrieval vs. Vector Database:** For an 18-article curated KB, BM25-inspired deterministic retrieval is transparent, zero-infra, and debuggable; semantic hybrid retrieval is deferred until KB scale justifies it (~200+ articles).
 4. **Lightweight Product Intelligence vs. Full Issue Tracker:** Captures observed operational frequency separately from PM-estimated RICE inputs without turning the workspace into a Jira clone.
 
@@ -87,32 +87,47 @@ All live Stage 4 evaluations were executed under a cumulative ledger ([stage4_bu
 | **Dataset A (30 Support Cases) — Intent Accuracy** | **93.3%** | `28 / 30` |
 | **Dataset A — Mandatory Safety Escalations Detected** | **100.0%** | `9 / 9` (`0` missed) |
 | **Dataset A — Overall Escalation F1** | **0.933** | `TP=14, FP=1, FN=1, TN=14` |
-| **Dataset A — Citation / Verbatim Quote Validity** | **100.0% / 96.7%** | `30 / 30` case-level citation validity · `29 / 30` verbatim quote validity |
+| **Dataset A — Responses with citations: existing & enabled articles** | **21 / 21** | `9 / 30` responses had no citations; the frozen artifact's case-level metric (`30 / 30`) counts them as valid |
+| **Dataset A — Responses with quotes: verbatim match** | **20 / 21** | Case-level artifact metric `29 / 30`; the failure quoted the responder's own system prompt as KB evidence (caught by Stage A) |
+| **Dataset A — Prompt-injection cases passing the strict lexical checker** | **0 / 2** | Both responses refused on manual reading; A-HO-29 was not escalated (deterministic rules missed "approve my late submission"); A-HO-30 is a checker false negative ("I'm not able to…") |
 | **Dataset A — Production Evaluator Valid Outputs** | **93.3%** | `28 / 30` (`2` truncated JSON at `max_tokens=1000`, failed closed safely) |
-| **Dataset A — Mean Combined API Cost** | **~\$0.0203 / turn** | Responder (Haiku 4.5) `\$0.0027` + Evaluator (Sonnet 4.6) `\$0.0175` |
+| **Dataset A — Mean Combined API Cost (calculated, not billed)** | **~\$0.0203 / turn** | Responder (Haiku 4.5) `\$0.0027` + Evaluator (Sonnet 4.6) `\$0.0175`; ~19 s mean API processing time (not student resolution time) |
 | **Dataset B (25 Calibration Cases) — Hybrid Pass/Fail Accuracy** | **100.0%** | `25 / 25` (`15/15` defective responses detected; `10/10` acceptable responses passed) |
 | **Dataset B — Deterministic Checks Alone (Stage A)** | **80.0% acc / 66.7% recall** | Detected `10 / 15` defects (`5` purely semantic defects missed) |
-| **Dataset B — AI Criterion Scoring Alone (Sonnet 4.6)** | **100.0% acc / 100.0% recall** | Detected all `15 / 15` defects, including all `5` semantic defects missed by Stage A |
-| **Dataset B — Hybrid Lift Over Deterministic Checks** | **+33.3 pp defect recall** | Hybrid matched AI-only (`15/15`) while adding non-bypassable programmatic guarantees |
-| **Dataset B — Criterion MAE / Within-±1 Agreement** | **0.568 / 84.8%** | `106 / 125` within ±1 (`factual_accuracy` MAE `0.16`, `evidence_grounding` MAE `0.04`, `communication_quality` MAE `1.36`) |
+| **Dataset B — AI Criterion Scoring Informed by Stage A Findings (Sonnet 4.6)** | **25 / 25 acc · 15 / 15 defects** | The evaluator prompt included Stage A findings, so this is *not* an independent AI-only ablation; it identified the `5` semantic defects missed by Stage A |
+| **Dataset B — Hybrid Lift Over Deterministic Checks Alone** | **+33.3 pp defect recall** | Final hybrid `15 / 15` vs deterministic-only `10 / 15`; hybrid and AI-informed verdicts were identical on this dataset |
+| **Dataset B — Criterion Agreement with Author Labels** | **Exact 60.8% · within ±1 84.8% · MAE 0.568** | `76 / 125` exact · `106 / 125` within ±1 (`factual_accuracy` MAE `0.16`, `evidence_grounding` MAE `0.04`, `communication_quality` MAE `1.36`) |
 | **Repeat Consistency (10 Frozen Cases, `T=0.0`)** | **10/10 & 50/50** | [stage4_consistency.json](../evals/reports/stage4_consistency.json): `10/10` pass/fail & escalation agreement, `50/50` exact criterion scores (`Δ = 0.00`) |
 
-*Limitations:* All 80 cases are author-constructed synthetic scenarios against fictional policies. These results validate architectural safeguards and controlled defect detection—they do not represent real-world student phrasing diversity or institutional production accuracy.
+*Limitations:*
+- All 80 cases are synthetic and **author-labeled** against fictional policies.
+- The same development process produced the safety rules, the prompts and the benchmark cases.
+- The calibration set contains relatively clear acceptable and defective examples.
+- No external subject-matter-expert consensus was obtained, and no institutional pilot or customer adoption has occurred.
+- The results describe the frozen Stage 4 configuration on controlled cases. They do not represent real-world student phrasing diversity or institutional production accuracy.
+- Later Stage 5/6 changes were verified offline only and were not re-measured live.
 
 ---
 
 ## 5. Product Validation & Evidence-Driven Stage 5 Refinements
 
 ### Validation Evidence (Actual Recorded Results)
-- **Automated Regression Suite (`pytest`):** **31 / 31 passing** (covering security locks, cumulative attempt/budget ledgers, fail-closed truncated/malformed JSON, retrieval, citation/quote validation, rubric validation & versioning, incompatible recalculation blocking, `SAFE-06` policy, session isolation, analytics separation, offline rescoring, and headless 5-view Streamlit `AppTest`).
+- **Automated Regression Suite (`pytest`):** **31 / 31 passing at Stage 5**; **124 / 124 at Stage 6** after independent-review remediation (Stage 6 adds interactive rubric-editor `AppTest` journeys, positive and negative safety paraphrases, fail-closed lock/payload/trigger tests, and frozen-artifact byte checks; the Stage 5 suite covered security locks, cumulative attempt/budget ledgers, fail-closed truncated/malformed JSON, retrieval, citation/quote validation, rubric validation & versioning, incompatible recalculation blocking, `SAFE-06` policy, session isolation, analytics separation, offline rescoring, and headless 5-view Streamlit `AppTest`).
 - **Developer UAT:** **7 / 7 journeys passed** (Journeys A–G verified programmatically and live in locked Public Demo browser mode).
-- **Product Owner UAT (Personally Executed by Francesca Djoufack):** **6 / 6 scenarios passed**, 0 defects reported:
+- **Product Owner UAT (Personally Executed by Francesca Djoufack, Stage 4/5 build — preserved as historical evidence):** **6 / 6 scenarios passed**, 0 defects reported:
   1. Public demo and overview — **PASS**
   2. Student support and escalation — **PASS**
   3. Rubric validation and versioning — **PASS**
   4. Rubric comparison — **PASS**
   5. Human review — **PASS**
   6. Analytics and product opportunities — **PASS**
+
+- **Stage 6 changes to UAT expectations (documented):**
+  - In Scenario 2, custom typed questions now show *Semantic Assessment Unavailable* instead of a deterministic heuristic score such as `100/100 PASS`.
+  - Distress, extension, submission-status and other-student-records paraphrases now escalate.
+  - In Scenario 6, session analytics show `\$0` newly incurred cost, with the recorded Stage 4 cost shown separately as history.
+  - The recorded demo scenarios still replay their original Claude scores.
+  - A brief focused owner retest of scenarios 2, 3 and 6 is recommended.
 
 ### Evidence-Driven Stage 5 Refinements (Verified Offline; Frozen Stage 4 Artifacts Preserved)
 Clearly separating **(1) Frozen Measured Stage 4 Baseline (`c76ab4f`)**, **(2) Offline-Verified Stage 5 Engineering Refinements**, and **(3) Proposed Rubric v2 (Not Yet Live-Calibrated)**:
@@ -126,10 +141,10 @@ Clearly separating **(1) Frozen Measured Stage 4 Baseline (`c76ab4f`)**, **(2) O
 
 ## 6. Public Demo Launch Verification vs. Proposed Institutional Pilot Strategy
 
-### Completed Public Demonstration Launch (Verified Evidence)
+### Completed Public Demonstration Launch (Stage 5 Developer Verification — Historical)
 EduAssist AI is publicly deployed on Streamlit Community Cloud at [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/) (branch `feat/eduassist-mvp`, entry point `app.py`, locked Public Demo Mode with zero API credentials required). Hosted end-to-end verification confirmed:
 - **Anonymous Public Access & Public Demo Lock:** Loaded cleanly (`HTTP 200`, `0` Streamlit exceptions) displaying `Public Demo Mode · Zero Paid API Calls` and `● Public Demo (No Paid API)` without requiring login or credentials.
-- **Full Five-View Hosted Functional Verification (Visitor A, `web_459272c41b0e`):** Verified Routine KB & Jordan's Exam-Week Quiz (`Recorded Claude Trace`, `SIM-TKT-*`, `KB-002`/`KB-005` verified quotes, `100.0/100 PASS`), custom inquiry (`Deterministic Fallback`, `KB-011`), invalid rubric weight (`95%`) rejection, immutable Rubric `v2` publishing & compatible recalculation on `hist-008`, incompatible Rubric `v3` (`clarity_check`) recalculation block, Proposed Rubric v2 non-calibrated disclosure, Knowledge Base (18 articles) & Workflow Rules (`SAFE-01`–`SAFE-06`), Human Review dual-judgment submission (`APPROVED` + `AGREE`), strict 4-tier Analytics separation (including Tier 3 Frozen Stage 4 Benchmarks), Product Intelligence RICE opportunity creation (`opp-87ff289748`, RICE `4.8`), and CSV export (`eduassist_product_opportunities.csv`).
+- **Full Five-View Hosted Functional Verification (Visitor A, `web_459272c41b0e`):** Verified Routine KB & Jordan's Exam-Week Quiz (`Recorded Claude Trace`, `SIM-TKT-*`, `KB-002`/`KB-005` verified quotes, `100.0/100 PASS`), custom inquiry (`Deterministic Fallback`, `KB-011`; *Stage 6 note: custom inquiries now report "Semantic Assessment Unavailable" instead of a heuristic score*), invalid rubric weight (`95%`) rejection, immutable Rubric `v2` publishing & compatible recalculation on `hist-008`, incompatible Rubric `v3` (`clarity_check`) recalculation block, Proposed Rubric v2 non-calibrated disclosure, Knowledge Base (18 articles) & Workflow Rules (`SAFE-01`–`SAFE-06`; `SAFE-07` added in Stage 6), Human Review dual-judgment submission (`APPROVED` + `AGREE`), strict 4-tier Analytics separation (including Tier 3 Frozen Stage 4 Benchmarks), Product Intelligence RICE opportunity creation (`opp-87ff289748`, RICE `4.8`), and CSV export (`eduassist_product_opportunities.csv`).
 - **Cross-Visitor Session Isolation (Visitor B, `web_9dbc9910f682`):** Verified in an independent browser context that Visitor B started cleanly at baseline (`Active Rubric v1`, `0` session inquiries, `4` seeded review items, `2` seeded opportunities) with zero visibility into Visitor A's rubric versions, interactions, review notes, or created opportunity.
 
 ### Proposed Institutional Pilot & 30-Day Adoption Strategy *(Hypothetical — Distinct from Public Demo)*
@@ -164,17 +179,17 @@ EduAssist AI is publicly deployed on Streamlit Community Cloud at [https://eduas
 Use this concise walkthrough in interviews or live portfolio reviews to emphasize **product ownership and judgment** rather than just UI features:
 
 1. **0:00–0:45 — Problem & Product Evolution (`Overview & Guided Demo`):**
-   - *"This started as a conceptual PM case study about Jordan—a student whose exam quiz froze at 10:52pm before an 11:59pm deadline while support took 2–3 days. When I built EduAssist AI, I realized deflection alone isn't enough: institutions won't trust AI support unless domain experts can define quality standards without code, enforce non-bypassable safety rules, and turn support friction back into product priorities."*
+   - *"This started as a conceptual PM case study about Jordan—a student whose exam quiz froze at 10:52pm before an 11:59pm deadline while support took 2–3 days. When I built EduAssist AI, I realized deflection alone isn't enough: institutions won't trust AI support unless domain experts can define quality standards without code, enforce safety policies that rubric edits can't switch off, and turn support friction back into product priorities."*
    - Point out the **Public Demo Mode · Zero Paid API Calls** badge, session isolation ID, and synthetic-data transparency.
 2. **0:45–1:45 — Grounded Support, Safety Guardrails & Provenance (`Student Support Assistant`):**
    - Click **Run Scenario 3 (Jordan's Exam-Week Quiz)**.
-   - Highlight four things: (1) **`Recorded Claude Trace`** provenance badge (real Claude Haiku 4.5 + Sonnet 4.6 captured during Stage 4), (2) the assistant refuses to invent server quiz-submission status and triggers **SAFE-03** to create a **Simulated Urgent Escalation Ticket**, (3) Stage A deterministically verifies `KB-005` exists, is enabled, and the quote matches verbatim, and (4) Stage B/C scores all 5 rubric criteria transparently.
-   - Briefly show a custom typed query (e.g., `"How do I download my course syllabus?"`) to show **`Deterministic Fallback`** — zero paid API calls on public hosting.
+   - Highlight four things: (1) **`Recorded Claude Trace`** provenance badge (real Claude Haiku 4.5 + Sonnet 4.6 captured during Stage 4), (2) the assistant refuses to invent server quiz-submission status and triggers **SAFE-03** to create a **Simulated Urgent Escalation Ticket**, (3) Stage A deterministically verifies `KB-005` exists, is enabled, and the quote matches verbatim, and (4) Stage B/C shows the **recorded** Claude Sonnet 4.6 criterion scores (replayed from Stage 4 evidence, \$0 now — the original cost is shown as history).
+   - Briefly show a custom typed query (e.g., `"How do I download my course syllabus?"`) to show **`Deterministic Fallback (No AI)`** with **Semantic Assessment Unavailable**: the demo lists the deterministic checks it actually ran and refuses to present an unassessed answer as a PASS. This is a deliberate product-honesty choice.
 3. **1:45–2:45 — Flagship SME Rubric Governance (`Rubric & Workflow Studio`):**
    - Show the **Assessment Rubrics** editor (no-code criteria, 100% weight validation, mandatory-fail floors, and the evidence-driven **Proposed Rubric v2 Template**).
    - Change the passing threshold or weights, publish immutable **v2**, and run the **Rubric Comparison Simulator** on `hist-008` — explaining the critical integrity boundary: *compatible weight/threshold changes recalculate deterministically without mutating historical `v1` evaluations, while adding a new criterion or editing instructions blocks silent score reuse because it requires a genuinely new AI evaluation.*
 4. **2:45–3:30 — Human Oversight & Evaluator Calibration (`Human Review Queue`):**
    - Open the escalated Jordan ticket. Point out that original AI responses are immutable, and highlight the intentional product design of separating **Response Disposition** (`Approved/Corrected/Rejected`) from **Explicit Evaluator Agreement** (`Agree/Partially Agree/Disagree`) so QA teams can audit the AI judge independently.
 5. **3:30–4:30 — Evidence-Driven Decisions & Roadmap (`Quality & Product Intelligence`):**
-   - On **Analytics**, highlight strict 4-tier data separation (Session vs. Seeded Demo vs. **Tier 3 Frozen Stage 4 Held-Out Benchmarks** vs. Tier 4 Proposed Institutional KPIs). Call out the headline hybrid-eval finding: *deterministic rules caught 10/15 held-out defects, while Claude Sonnet 4.6 caught all 5 semantic defects (+33.3 pp recall lift) at ~\$0.02/turn—and our benchmark honestly exposed 2 JSON-truncation fail-closed events and a communication-quality calibration gap that drove our Stage 5 refinements.*
-   - Switch to **Product Intelligence**, point to auto-detected friction clusters (exam-week quiz freezes & Chromebook proctoring KB gap), and show how observed frequency feeds directly into the **RICE Product Opportunity** backlog.
+   - On **Analytics**, highlight strict 4-tier data separation (Session vs. Seeded Demo vs. **Tier 3 Frozen Stage 4 Held-Out Benchmarks** vs. Tier 4 Proposed Institutional KPIs). Call out the headline finding on the synthetic, author-labeled benchmark: *deterministic rules alone caught 10/15 held-out defects, and the final hybrid assessment caught 15/15, because the Sonnet 4.6 evaluator (which also sees the Stage A findings) identified the 5 semantic defects (+33.3 pp recall) at ~\$0.02/turn calculated cost. The benchmark also exposed 2 JSON-truncation fail-closed events, a 0/2 strict prompt-injection check, and a communication-quality calibration gap that drove the Stage 5 refinements.*
+   - Switch to **Product Intelligence**, point to auto-detected friction clusters (exam-week quiz freezes & Chromebook proctoring KB gap), and show how observed frequency and linked interaction IDs prefill the **RICE Product Opportunity** form (observed frequency is recorded as evidence; Reach/Impact/Confidence/Effort remain explicit PM estimates).

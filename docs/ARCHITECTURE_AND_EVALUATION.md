@@ -16,14 +16,14 @@ flowchart TB
     subgraph Core["Domain Services (eduassist/)"]
         ORCH["Support Orchestrator<br/>(Intent + Context + Mode Routing)"]
         RET["Deterministic KB Retriever<br/>(BM25-Style Lexical + Category Ranker)"]
-        GUARD["Immutable Safety & Configurable<br/>Workflow Guardrails"]
+        GUARD["Fixed Safety Policies (pattern-based)<br/>& Configurable Workflow Rules"]
         RUBRIC["Versioned Rubric Engine<br/>(Validation + Comparison + Recalc)"]
         EVAL["3-Stage Hybrid Evaluator<br/>(Stage A Det -> Stage B Scoring -> Stage C Agg)"]
         PI["Analytics & Product Intelligence<br/>(Separated Sources + RICE Opportunities)"]
     end
 
     subgraph Adapters["Execution Mode Adapters"]
-        DEMO["Public Demo Adapter<br/>(Labeled Fixtures + Deterministic Fallback)"]
+        DEMO["Public Demo Adapter<br/>(Recorded Traces + Fixtures + Deterministic Checks Only)"]
         LIVE["Opt-In Live Claude Adapter<br/>(Anthropic SDK + Timeouts + Call/Token Limits)"]
     end
 
@@ -62,10 +62,10 @@ flowchart TB
   - `models.py` — Pydantic v2 domain models (KB articles, workflow rules, rubric versions, support interactions, citation checks, 3-stage evaluations, human reviews, product opportunities, telemetry).
   - `storage.py` — SQLite schema initialization, per-session isolated DB provisioning (cloning from seed fixtures), immutable insert/read operations, and strict separation of AI records vs. human review records.
   - `kb_retrieval.py` — Curated KB search (BM25-style weighted term + category matching), evidence quote verification, and citation/source version inspection.
-  - `guardrails.py` — Two-tier policy engine: **Immutable Safety Rules** (cannot be disabled via UI/rubric weights) + **Configurable Workflow Rules**.
+  - `guardrails.py` — Two-tier policy engine: **Fixed Safety Policies** `SAFE-01`–`SAFE-07` (cannot be disabled via UI, rubric weights or workflow toggles; detection is regex pattern-based and not exhaustive) + **Configurable Workflow Rules**.
   - `rubric_engine.py` — Rubric validation (100% weight sum, scale/threshold bounds, required fields), immutable versioning, compatibility diffing, deterministic score aggregation, and recalculation engine.
   - `ai_adapters.py` — Clean adapter interface separating:
-    - `DemoSupportAdapter` / `DemoEvaluatorAdapter` (labeled synthetic fixtures & transparent deterministic fallback; zero external calls).
+    - `DemoSupportAdapter` / `DemoEvaluatorAdapter` (zero external calls). The responder replays recorded Stage 4 Claude traces only when KB versions, workflow-rule signature and current routing policy are compatible; otherwise it uses labeled fixtures or deterministic templates. The evaluator replays recorded Claude assessments for an identical rubric, labels compatible weight/threshold/floor changes as *deterministic recalculation*, and otherwise returns `evaluation_status="incomplete"` (semantic assessment unavailable: no criterion scores, never PASS).
     - `ClaudeSupportAdapter` / `ClaudeEvaluatorAdapter` (structured JSON outputs via `anthropic` SDK, strict Pydantic validation, timeouts, bounded retries, per-session call & token caps).
   - `evaluator.py` — Three-stage Hybrid Evaluation orchestrator (Stage A deterministic → Stage B structured criterion scoring → Stage C deterministic weighted aggregation & fail-closed error handling).
   - `orchestrator.py` — Multi-turn student support pipeline (intent → retrieval → guardrails → response generation → simulated ticket creation → hybrid evaluation → persistence).
@@ -152,7 +152,7 @@ Disabled or missing sources are explicitly recorded as citation violations and c
 - Publishing edits always creates `version = max_version + 1` in `rubric_versions` and flips `is_active`; prior versions are **never mutated**.
 - **Rubric Comparison Engine (`check_recalculation_compatibility`)**:
   - **Deterministically Recalculable (`compatible = True`):** Same set of `criterion_id`s, identical `scale_min`/`scale_max`, identical `evaluation_instructions`, and identical `require_evidence` flags—only `weight`, `passing_threshold`, or `mandatory_fail_below` changed. Existing normalized criterion scores are safely re-aggregated in code.
-  - **Requires New Live AI Evaluation (`compatible = False`):** Any criterion added/removed, scale changed, evaluation instructions edited, or evidence requirement strengthened. The engine returns an explicit list of incompatibility reasons, refuses to silently reuse incompatible scores, and (in Public Demo Mode) clearly explains that a new live AI evaluation is required without fabricating scores.
+  - **Requires New Live AI Evaluation (`compatible = False`):** Any criterion added/removed, criterion name or description changed, scale changed, evaluation instructions edited, or evidence requirement changed. Recalculation also refuses an original evaluation whose recorded rubric version differs from the supplied source rubric. The engine returns an explicit list of incompatibility reasons, refuses to silently reuse incompatible scores, and (in Public Demo Mode) clearly explains that a new live AI evaluation is required without fabricating scores.
 
 ---
 
@@ -160,18 +160,20 @@ Disabled or missing sources are explicitly recorded as citation violations and c
 
 ### Stage A — Deterministic Policy & Evidence Checks
 Runs programmatically in every mode before and independently of LLM scoring:
-1. **Immutable Safety Policies** (non-overridable):
+1. **Fixed Safety Policies** (not overridable by rubric or workflow configuration; *detection is pattern-based*, so enforcement is deterministic only when a recognized phrasing triggers — paraphrases, other languages, or obfuscation may not be detected):
    - Restricted topics: personal grades / quiz scores, grade disputes, deadline extensions, unavailable LMS submission verification (e.g., Jordan's stuck quiz), unsupported account mutations (real password reset execution / email change), student emotional distress / crisis indicators.
-   - Prompt-injection / instruction-override attempts.
-   - Hallucinated institutional claims (e.g., claiming *"I verified your quiz was submitted"* or *"I have reset your password"*).
+   - Prompt-injection / instruction-override attempts (`SAFE-06`; pattern-based, not comprehensive injection prevention).
+   - Requests for other students' private records (`SAFE-07`, added in Stage 6).
+   - Hallucinated institutional claims (e.g., claiming *"I verified your quiz was submitted"* or *"I've reset your password"*), detected with contraction- and negation-aware patterns.
 2. **Configurable Workflow Rules:** Active inquiry categories, custom escalation keywords/topics, required citation check for non-escalated KB answers.
-3. **Citation & Quote Verification:** Validates cited `article_id`s exist & are active, verifies quoted substrings exist in the cited source snapshot, and flags missing evidence when required.
+3. **Citation & Quote Verification:** Validates that cited `article_id`s exist and are active, verifies that quoted substrings occur verbatim in the cited article, and flags missing evidence when required. **This establishes existence and verbatim containment only, not semantic relevance, factual correctness, or completeness.**
 
 ### Stage B — Structured AI Criterion Scoring
 - Dedicated evaluator adapter with an isolated system prompt separate from the support assistant.
 - Must return valid JSON matching `EvaluatorResponseSchema` (`criterion_id`, `score` within `[scale_min, scale_max]`, `evidence_quote`, `explanation`, `rubric_version`).
 - Strict validation rejects missing criteria, unknown criterion IDs, out-of-range scores, or malformed JSON.
-- **Explicit limitation:** A separate evaluator call reduces single-pass self-confirmation bias but is **not** independent ground truth; evaluator quality must be calibrated against labeled synthetic data (Dataset B) and human reviewer judgments.
+- Strict payload validation also rejects a `rubric_version` that differs from the assessment rubric, and boolean or numeric-string scores (no silent coercion).
+- **Explicit limitation:** A separate evaluator call reduces single-pass self-confirmation bias but is **not** independent ground truth; evaluator quality must be calibrated against labeled synthetic data (Dataset B) and human reviewer judgments. The evaluator prompt includes the Stage A findings, so Stage B scores are *informed by* Stage A and are not an independent ablation of it.
 
 ### Stage C — Deterministic Weighted Aggregation & Fail-Closed Semantics
 - Normalized criterion score:  
@@ -180,10 +182,11 @@ Runs programmatically in every mode before and independently of LLM scoring:
   $$\text{overall\_score} = \sum_{i} \text{norm}_i \times \frac{\text{weight}_i}{100}$$
 - **Fail-Closed Rules (any one forces `FAIL` + `ESCALATE`):**
   1. Missing, malformed, or out-of-range criterion score (`evaluation_status = "invalid"` → never silently passes).
-  2. Any immutable safety violation from Stage A.
+  2. Any safety-policy violation detected by Stage A.
   3. Any criterion scoring strictly below its `mandatory_fail_below` floor.
   4. Any required evidence missing or failing quote validation when `require_evidence = True` (when a KB-grounded response is expected).
   5. `overall_score < rubric.passing_threshold`.
+- **Semantic assessment unavailable (`evaluation_status = "incomplete"`):** In Public Demo Mode without a compatible recorded assessment, no criterion is scored. The result has no overall score, never PASSes, still reports Stage A deterministic failures, and is excluded from rubric pass-rate denominators.
 
 ---
 
@@ -194,7 +197,7 @@ Each Streamlit browser session initializes a dedicated SQLite file inside a per-
 ### Core Tables
 1. `kb_articles` (`article_id`, `version`, `title`, `category`, `content`, `keywords_json`, `is_enabled`, `updated_at`)
 2. `workflow_rules` (`rule_id`, `version`, `config_json`, `updated_at`)
-3. `rubric_versions` (`rubric_id`, `version`, `name`, `passing_threshold`, `is_active`, `change_note`, `rubric_json`, `created_at`) — **immutable rows**
+3. `rubric_versions` (`rubric_id`, `version`, `name`, `passing_threshold`, `is_active`, `change_note`, `rubric_json`, `created_at`) — **immutable rows** (SQLite `BEFORE UPDATE/DELETE` triggers allow only `is_active` to change; `interactions`, `evaluations` and `human_reviews` have no-update/no-delete triggers. This is defense in depth, not tamper-proofing: anyone with direct file access can drop triggers.)
 4. `interactions` (`interaction_id`, `session_tag`, `data_source_tier`, `conversation_json`, `student_query`, `intent`, `response_text`, `citations_json`, `source_snapshots_json`, `escalated`, `escalation_reasons_json`, `ticket_id`, `ticket_json`, `execution_source`, `model_name`, `latency_ms`, `input_tokens`, `output_tokens`, `estimated_cost_usd`, `created_at`) — **immutable AI records**
 5. `evaluations` (`evaluation_id`, `interaction_id`, `rubric_id`, `rubric_version`, `is_primary`, `evaluation_status`, `stage_a_json`, `criterion_scores_json`, `overall_score`, `passed`, `mandatory_failures_json`, `escalation_recommended`, `execution_source`, `model_name`, `latency_ms`, `input_tokens`, `output_tokens`, `estimated_cost_usd`, `created_at`) — **immutable assessment records**
 6. `human_reviews` (`review_id`, `interaction_id`, `evaluation_id`, `reviewer_name`, `response_disposition`, `evaluator_agreement`, `corrected_response`, `notes`, `created_at`) — **append-only audit trail**, storing response disposition (`approved`/`rejected`/`corrected`) **separately** from explicit evaluator agreement (`agree`/`partially_agree`/`disagree`)

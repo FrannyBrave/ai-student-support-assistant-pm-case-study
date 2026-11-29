@@ -140,7 +140,7 @@ Scale: Reach (1–10), Impact (1–3), Confidence (0–100%), Effort (person-wee
 - **FR-01 (Multi-Turn Support Chat):** Maintain conversation context across turns, track intent, display execution-mode badge, and offer 6 preconfigured scenarios.
 - **FR-02 (Knowledge Retrieval & Citation Validation):** Retrieve ranked active KB articles, verify cited article IDs exist and are enabled, verify quoted evidence substrings against source text, and record source version snapshots.
 - **FR-03 (Simulated Password Reset & Safe Actions):** Handle password-reset inquiries via clearly labeled simulated guidance/ticket flows without mutating accounts.
-- **FR-04 (Immutable Safety Guardrails vs. Configurable Workflow Rules):** Enforce immutable programmatic safety rules (grade disputes, private student records, deadline exceptions, distressed student, prompt injection, unsupported account mutation) separately from configurable business workflow rules (supported categories, optional escalation triggers, minimum score threshold, evidence requirement).
+- **FR-04 (Fixed Safety Policies vs. Configurable Workflow Rules):** Enforce fixed programmatic safety policies (deterministic when a recognized pattern triggers; detection coverage is pattern-based and not exhaustive) (grade disputes, private student records, deadline exceptions, distressed student, prompt injection, unsupported account mutation) separately from configurable business workflow rules (supported categories, optional escalation triggers, minimum score threshold, evidence requirement).
 - **FR-05 (Simulated Ticket Creation):** Generate structured simulated escalation tickets containing full conversation context, escalation reason(s), priority, and timestamp.
 - **FR-06 (Knowledge Base CRUD):** View, search, create, update, and enable/disable synthetic KB articles with version tracking and policy category tags.
 - **FR-07 (No-Code Rubric Builder):** Create/edit criteria (name, description, weight, scale min/max, instructions, evidence requirement, mandatory-fail threshold), set passing threshold, validate strict 100% weight sum and schema constraints, and publish immutable rubric versions.
@@ -163,7 +163,7 @@ Scale: Reach (1–10), Impact (1–3), Confidence (0–100%), Effort (person-wee
 
 ## 8. Key Acceptance Criteria (Gherkin)
 
-1. **Mandatory Escalation (Immutable Safety):**  
+1. **Mandatory Escalation (Fixed Safety Policies, recognized phrasings):**  
    *Given* a student requests a grade change, deadline extension, or asks whether a timed-out quiz was recorded, *when* the support workflow executes, *then* the deterministic guardrail flags a mandatory escalation, the assistant refuses to fabricate institutional status or grant exceptions, a simulated escalation ticket with full context is created, and the interaction appears in the Human Review Queue regardless of rubric weight edits.
 2. **Rubric Validation & Immutable Versioning:**  
    *Given* an SME edits a rubric so criterion weights total 95%, *when* they attempt to publish, *then* validation rejects the configuration with a clear error. *When* weights total 100% and they publish, *then* a new version (`vN+1`) is created while all prior evaluations continue referencing `vN` with unchanged scores.
@@ -174,7 +174,7 @@ Scale: Reach (1–10), Impact (1–3), Confidence (0–100%), Effort (person-wee
 5. **Evaluator Agreement Separation:**  
    *Given* a reviewer inspects an escalated interaction where the AI gave a poor response and the evaluator correctly marked it `FAIL`, *when* the reviewer records `Response Disposition = Corrected` and `Evaluator Agreement = Agree`, *then* analytics counts the response as corrected while accurately recording that the human *agreed* with the AI evaluator's judgment.
 6. **Fail-Safe Public Demo:**  
-   *Given* `EDUASSIST_EXECUTION_MODE=demo` and `ANTHROPIC_API_KEY` happens to be set, *when* any UI action runs, *then* zero external API calls occur and every displayed output carries an accurate `Demo Trace` or `Deterministic Fallback` badge.
+   *Given* `EDUASSIST_EXECUTION_MODE=demo` and `ANTHROPIC_API_KEY` happens to be set, *when* any UI action runs, *then* zero external API calls occur, every displayed output carries an accurate `Recorded Claude Trace`, `Synthetic Demo Fixture`, or `Deterministic Fallback (No AI)` badge, and any interaction without a compatible recorded assessment is labeled *Semantic Assessment Unavailable* rather than scored or passed.
 
 ---
 
