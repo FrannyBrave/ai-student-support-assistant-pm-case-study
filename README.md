@@ -3,7 +3,7 @@
 **An end-to-end AI Product Management & Agentic Engineering portfolio project** demonstrating how education providers can automate routine student support while empowering Subject-Matter Experts (SMEs) to author versioned AI assessment rubrics, enforce non-bypassable institutional safety rules, audit AI quality via human-in-the-loop review, and convert recurring support friction into RICE-prioritized product opportunities.
 
 **Author:** Francesca Djoufack · [github.com/FrannyBrave](https://github.com/FrannyBrave)  
-**Public Demo:** *Deployment prepared for Streamlit Community Cloud (`feat/eduassist-mvp` → `app.py`; public URL to be added once hosted verification is complete)*
+**Live Public Demo (Verified):** [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/) *(Anonymous public access · Locked Public Demo Mode · Zero API keys required · Session-isolated)*
 
 > **Portfolio & Synthetic Data Disclosure:** EduAssist AI is an independently built personal portfolio application using fictional institutional policies (*Northstar Online Learning*) and synthetic student inquiries. No real student accounts, academic records, live password resets, FERPA certifications, customer interviews, institutional pilots, or commercial revenue are claimed.
 
@@ -118,8 +118,9 @@ Executed once on frozen synthetic held-out splits at commit `c76ab4f` using **Cl
 
 ### Validation Summary
 - **Automated Tests (`pytest`):** **31 / 31 passing** (`0` paid API calls)
-- **Developer UAT:** **7 / 7 journeys passed**
+- **Developer UAT:** **7 / 7 journeys passed** (local & hosted)
 - **Product Owner UAT:** **6 / 6 scenarios personally completed and passed** (0 defects)
+- **Hosted Deployment Verification ([eduassist-ai-demo.streamlit.app](https://eduassist-ai-demo.streamlit.app/)):** Verified anonymous startup, all 5 views & workflows, locked Public Demo Mode, and cross-visitor session isolation across independent browser contexts (`0` Streamlit exceptions).
 
 ---
 

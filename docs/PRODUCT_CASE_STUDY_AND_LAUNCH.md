@@ -2,6 +2,7 @@
 
 **Author:** Francesca Djoufack (Product Owner & AI-Native Builder)  
 **Product:** EduAssist AI — Learning Support & Quality Intelligence Platform  
+**Live Public Demo (Verified):** [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/)  
 **Repository:** [github.com/FrannyBrave/ai-student-support-assistant-pm-case-study](https://github.com/FrannyBrave/ai-student-support-assistant-pm-case-study)  
 **Original Conceptual Baseline:** Preserved verbatim at [original-concept-case-study.md](./original-concept-case-study.md)
 
@@ -123,9 +124,16 @@ Clearly separating **(1) Frozen Measured Stage 4 Baseline (`c76ab4f`)**, **(2) O
 
 ---
 
-## 6. Product Launch, 30-Day Pilot Adoption & Commercial Feasibility
+## 6. Public Demo Launch Verification vs. Proposed Institutional Pilot Strategy
 
-> **Hypothetical Launch Strategy:** No real institutional pilot, deployment, or commercial contract has occurred. The plan below defines how EduAssist AI would be introduced to a target education provider.
+### Completed Public Demonstration Launch (Verified Evidence)
+EduAssist AI is publicly deployed on Streamlit Community Cloud at [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/) (branch `feat/eduassist-mvp`, entry point `app.py`, locked Public Demo Mode with zero API credentials required). Hosted end-to-end verification confirmed:
+- **Anonymous Public Access & Public Demo Lock:** Loaded cleanly (`HTTP 200`, `0` Streamlit exceptions) displaying `Public Demo Mode · Zero Paid API Calls` and `● Public Demo (No Paid API)` without requiring login or credentials.
+- **Full Five-View Hosted Functional Verification (Visitor A, `web_459272c41b0e`):** Verified Routine KB & Jordan's Exam-Week Quiz (`Recorded Claude Trace`, `SIM-TKT-*`, `KB-002`/`KB-005` verified quotes, `100.0/100 PASS`), custom inquiry (`Deterministic Fallback`, `KB-011`), invalid rubric weight (`95%`) rejection, immutable Rubric `v2` publishing & compatible recalculation on `hist-008`, incompatible Rubric `v3` (`clarity_check`) recalculation block, Proposed Rubric v2 non-calibrated disclosure, Knowledge Base (18 articles) & Workflow Rules (`SAFE-01`–`SAFE-06`), Human Review dual-judgment submission (`APPROVED` + `AGREE`), strict 4-tier Analytics separation (including Tier 3 Frozen Stage 4 Benchmarks), Product Intelligence RICE opportunity creation (`opp-87ff289748`, RICE `4.8`), and CSV export (`eduassist_product_opportunities.csv`).
+- **Cross-Visitor Session Isolation (Visitor B, `web_9dbc9910f682`):** Verified in an independent browser context that Visitor B started cleanly at baseline (`Active Rubric v1`, `0` session inquiries, `4` seeded review items, `2` seeded opportunities) with zero visibility into Visitor A's rubric versions, interactions, review notes, or created opportunity.
+
+### Proposed Institutional Pilot & 30-Day Adoption Strategy *(Hypothetical — Distinct from Public Demo)*
+> **Important Boundary:** The completed launch above is a **public synthetic portfolio demonstration**. No real institutional pilot, deployment, or commercial contract has occurred. The plan below defines how EduAssist AI would be introduced to a target education provider.
 
 ### Target Pilot Customer Profile & Scope
 - **Ideal Pilot Partner:** Mid-sized online university or workforce-training provider (5,000–25,000 active learners) experiencing semester-start and exam-week ticket spikes with 24–72 hour response SLAs.
