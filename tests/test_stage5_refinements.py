@@ -175,9 +175,14 @@ def test_proposed_rubric_v2_validates_clarifies_kb_gaps_and_blocks_silent_reuse(
         rubric=v2,
         workflow_rules=store.get_workflow_rules(),
     )
-    eg_score = next(cs for cs in ev_gap.criterion_scores if cs.criterion_id == "evidence_grounding")
-    assert eg_score.score >= 4.0
-    assert ev_gap.passed is True
+    # Stage 6 (F-04): the Public Demo fallback no longer invents semantic criterion scores. A legitimate KB-gap
+    # escalation passes every deterministic check but is reported as "semantic assessment unavailable" — never PASS.
+    # (Superseded Stage 5 expectation: deterministic heuristic evidence_grounding >= 4 and passed=True.)
+    assert ev_gap.evaluation_status == "incomplete"
+    assert ev_gap.criterion_scores == [] and ev_gap.overall_score is None
+    assert ev_gap.passed is False
+    assert ev_gap.mandatory_failures == []
+    assert "evidence_grounding" in ev_gap.criteria_not_assessed
 
     # Unsupported non-escalated answer without citations still fails strictly
     ev_unsup = evaluator.evaluate(
@@ -194,6 +199,8 @@ def test_proposed_rubric_v2_validates_clarifies_kb_gaps_and_blocks_silent_reuse(
         workflow_rules=store.get_workflow_rules(),
     )
     assert ev_unsup.passed is False
+    # The uncited, non-escalated answer fails a deterministic evidence rule (a real FAIL, not just "unassessed").
+    assert any("Required KB evidence missing" in m for m in ev_unsup.mandatory_failures)
 
 
 def test_safe_06_policy_distinguishes_isolated_combined_and_repeated_prompt_injections(tmp_path) -> None:

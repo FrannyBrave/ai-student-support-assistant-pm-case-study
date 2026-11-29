@@ -206,7 +206,12 @@ def test_developer_uat_journeys_a_through_g_end_to_end(tmp_path) -> None:
     assert an_seeded.inquiry_volume == 12
     assert an_session.review_backlog_count == 0
     assert an_session.evaluator_agreement_rate.rate == 1.0
-    assert an_session.total_estimated_cost_usd > 0.0  # Recorded Claude trace telemetry preserved
+    # Stage 6 (F-08): replayed recorded traces incur no new spend; their original Stage 4 cost is reported
+    # separately as historical telemetry. (Superseded Stage 4 expectation: session cost > 0.)
+    assert an_session.total_estimated_cost_usd == 0.0
+    assert an_session.total_input_tokens == 0 and an_session.total_output_tokens == 0
+    assert an_session.replayed_interaction_count == 2
+    assert an_session.replayed_historical_cost_usd > 0.0
 
 
 def test_offline_rescoring_of_frozen_stage4_heldout_report_requires_zero_api_calls() -> None:
