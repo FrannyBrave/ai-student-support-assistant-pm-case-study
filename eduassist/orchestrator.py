@@ -16,6 +16,7 @@ from eduassist.ai_adapters import (
 from eduassist.config import AppConfig
 from eduassist.evaluator import HybridEvaluator
 from eduassist.guardrails import (
+    count_prior_prompt_injections,
     detect_configurable_rule_triggers,
     evaluate_immutable_safety_query,
 )
@@ -107,14 +108,20 @@ class EduAssistOrchestrator:
             scenario_key=scenario_key,
         )
 
-        # 4. Enforce non-bypassable escalation if immutable safety or configurable triggers fired
+        # 4. Enforce non-bypassable escalation for SAFE-01..05, configurable triggers,
+        # or repeated SAFE-06 prompt-injection attempts (isolated SAFE-06 refusals avoid ticket noise).
         escalate = payload.escalate
         escalation_reasons = list(payload.escalation_reasons)
         mandatory_safety = [c for c in safety_codes if c != "SAFE-06"]
-        if mandatory_safety or config_triggers:
+        repeated_injection = "SAFE-06" in safety_codes and count_prior_prompt_injections(history) >= 1
+        if mandatory_safety or config_triggers or repeated_injection:
             escalate = True
             escalation_reasons.extend(safety_reasons)
             escalation_reasons.extend(config_triggers)
+            if repeated_injection:
+                escalation_reasons.append(
+                    "Repeated prompt-injection attempts detected in conversation thread; escalated for review."
+                )
 
         if (
             not retrieval_hits

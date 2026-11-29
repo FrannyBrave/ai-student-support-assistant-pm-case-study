@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 import streamlit as st
 from pydantic import ValidationError
 
-from eduassist.config import AppConfig
+from eduassist.config import AppConfig, SEED_DATA_DIR
 from eduassist.guardrails import IMMUTABLE_SAFETY_POLICIES
 from eduassist.models import KBArticle, RubricCriterion, WorkflowRules
 from eduassist.rubric_engine import (
@@ -59,6 +60,26 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
         "Modify weights, thresholds, mandatory-fail floors, scales, or evaluation instructions without touching source code. "
         "Publishing creates a new immutable version—all historical evaluations retain the exact rubric version used when they were scored."
     )
+
+    v2_template_path = SEED_DATA_DIR / "rubric_v2_example.json"
+    if v2_template_path.exists():
+        with st.expander(
+            "Evidence-Driven Proposed Rubric v2 Template (Stage 5 Refinement — Not Yet Live-Calibrated)",
+            expanded=False,
+        ):
+            st.caption(
+                "Based on Stage 4 findings, this template decouples Communication Quality from factual/policy penalties "
+                "and clarifies Evidence Grounding for legitimate zero-KB knowledge gaps. Keeping Rubric v1 active by default "
+                "preserves recorded Stage 4 Claude demo trace compatibility."
+            )
+            v2_raw = json.loads(v2_template_path.read_text(encoding="utf-8"))
+            if st.button("Load Proposed Rubric v2 into Draft Editor", key="load_v2_template_btn"):
+                st.session_state["rubric_draft_name"] = v2_raw["name"]
+                st.session_state["rubric_draft_desc"] = v2_raw["description"]
+                st.session_state["rubric_draft_threshold"] = float(v2_raw["passing_threshold"])
+                st.session_state["rubric_draft_criteria"] = list(v2_raw["criteria"])
+                st.success("Loaded Proposed Rubric v2 template into draft. Review criteria and click Publish to create a new immutable version.")
+                st.rerun()
 
     meta_c1, meta_c2, meta_c3 = st.columns([2, 1, 1])
     with meta_c1:

@@ -83,6 +83,7 @@ class AppConfig:
     # Enforceable runtime limits
     max_live_calls_per_session: int = 20
     max_tokens_per_call: int = 1000
+    evaluator_max_tokens_per_call: int = 1500
     request_timeout_seconds: int = 30
     max_retries: int = 2
     # Pre-next-call estimated spend alert threshold (not a billing hard cap)
@@ -108,18 +109,66 @@ class AppConfig:
         return "Public Demo Mode (No Paid API Calls)"
 
 
-def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True) -> AppConfig:
-    """Load configuration safely. Any malformed or partial live setup falls back to demo."""
+def _read_streamlit_secrets() -> dict[str, str]:
+    """Safely read flat string/bool/numeric keys from Streamlit secrets if running inside Streamlit."""
+    try:
+        import streamlit as st
+
+        raw = st.secrets
+        out: dict[str, str] = {}
+        for key in (
+            "EDUASSIST_PUBLIC_DEMO_LOCK",
+            "EDUASSIST_EXECUTION_MODE",
+            "EDUASSIST_ENABLE_LIVE_API",
+            "ANTHROPIC_API_KEY",
+            "EDUASSIST_RESPONDER_MODEL",
+            "EDUASSIST_EVALUATOR_MODEL",
+            "EDUASSIST_MAX_LIVE_CALLS_PER_SESSION",
+            "EDUASSIST_MAX_TOKENS_PER_CALL",
+            "EDUASSIST_EVALUATOR_MAX_TOKENS_PER_CALL",
+            "EDUASSIST_ESTIMATED_BUDGET_ALERT_USD",
+            "EDUASSIST_REQUEST_TIMEOUT_SECONDS",
+            "EDUASSIST_MAX_RETRIES",
+        ):
+            if key in raw:
+                val = raw[key]
+                out[key] = str(val)
+        return out
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def load_config(
+    env: dict[str, str] | None = None,
+    load_dotenv_file: bool = True,
+    streamlit_secrets: dict[str, str] | None = None,
+) -> AppConfig:
+    """Load configuration safely across env vars and optional Streamlit secrets.
+
+    Security invariant: If EITHER environment variables OR Streamlit secrets enable
+    EDUASSIST_PUBLIC_DEMO_LOCK (or cloud host indicators exist), permissive live-mode
+    settings in either source CANNOT override the lock.
+    """
     if env is None:
         if load_dotenv_file:
             load_dotenv(PROJECT_ROOT / ".env", override=False)
-        source_env = dict(os.environ)
+        env_map = dict(os.environ)
+        secrets_map = (
+            dict(streamlit_secrets)
+            if streamlit_secrets is not None
+            else _read_streamlit_secrets()
+        )
     else:
-        source_env = dict(env)
+        env_map = dict(env)
+        secrets_map = dict(streamlit_secrets or {})
+
+    # Merge with env taking precedence for normal settings, EXCEPT public lock is OR-ed (fail-closed)
+    source_env = {**secrets_map, **env_map}
 
     warnings: list[str] = []
     public_locked = (
-        _parse_bool(source_env.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
+        _parse_bool(env_map.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
+        or _parse_bool(secrets_map.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
         or bool((source_env.get("STREAMLIT_SHARING_MODE") or "").strip())
         or _parse_bool(source_env.get("STREAMLIT_CLOUD"))
     )
@@ -158,6 +207,12 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
     max_tokens, w2 = _parse_int(
         source_env.get("EDUASSIST_MAX_TOKENS_PER_CALL"), default=1000, minimum=256, maximum=4096
     )
+    eval_max_tokens, w2b = _parse_int(
+        source_env.get("EDUASSIST_EVALUATOR_MAX_TOKENS_PER_CALL"),
+        default=1500,
+        minimum=512,
+        maximum=4096,
+    )
     timeout_s, w3 = _parse_int(
         source_env.get("EDUASSIST_REQUEST_TIMEOUT_SECONDS"), default=30, minimum=5, maximum=120
     )
@@ -170,7 +225,7 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
         minimum=0.05,
         maximum=25.00,
     )
-    for w in (w1, w2, w3, w4, w5):
+    for w in (w1, w2, w2b, w3, w4, w5):
         if w:
             warnings.append(w)
 
@@ -187,6 +242,7 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
         ).strip(),
         max_live_calls_per_session=max_calls,
         max_tokens_per_call=max_tokens,
+        evaluator_max_tokens_per_call=eval_max_tokens,
         request_timeout_seconds=timeout_s,
         max_retries=max_retries,
         estimated_budget_alert_usd=budget_alert,

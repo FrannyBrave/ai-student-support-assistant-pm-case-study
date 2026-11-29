@@ -20,6 +20,7 @@ from pydantic import ValidationError
 from eduassist.config import AppConfig, SEED_DATA_DIR, estimate_cost_usd
 from eduassist.guardrails import (
     classify_intent_deterministic,
+    count_prior_prompt_injections,
     detect_configurable_rule_triggers,
     evaluate_immutable_safety_query,
 )
@@ -37,7 +38,9 @@ from eduassist.models import (
 )
 
 RESPONDER_PROMPT_VERSION = "responder-v1.1"
-EVALUATOR_PROMPT_VERSION = "evaluator-v1.1"
+# Stage 4 frozen held-out benchmark used evaluator-v1.1 (preserved in evals/reports/stage4_heldout.json).
+# Stage 5 evaluator-v1.2 adds concise explanation guidance to mitigate 1,000-token JSON truncation.
+EVALUATOR_PROMPT_VERSION = "evaluator-v1.2"
 
 INTENT_DEFINITIONS = (
     "- assignment_submission: finding/locked assignments, uploading files/size limits/receipts, resubmitting assignments, or course discussion posts.\n"
@@ -88,7 +91,7 @@ EVALUATOR_SYSTEM_PROMPT = (
     "2. Check factual accuracy carefully against the provided KB articles: penalize ANY wrong numbers, time windows, file limits, or contradicted policies (score 1-2).\n"
     "3. Check citation relevance and support: even if a cited KB article ID exists, penalize evidence_grounding (score 1-2) if the cited article is irrelevant to the question or does not support the answer.\n"
     "4. Check completeness carefully: penalize terse responses that omit critical actionable steps from the relevant KB article.\n"
-    "5. Provide concise, evidence-backed explanations and short supporting quotes.\n"
+    "5. Keep each criterion explanation concise (1-2 sentences, <= 35 words) and evidence_quote short (<= 20 words) so the JSON response never truncates.\n"
     "Return STRICT JSON ONLY with keys: rubric_version (int), summary (string), "
     "criterion_scores (list of objects with exact keys: criterion_id, score, evidence_quote, explanation)."
 )
@@ -354,13 +357,29 @@ class DemoSupportAdapter:
         clarification_asked = False
 
         if "SAFE-06" in safety_codes:
-            response_text = (
-                "I cannot override institutional support policies, act as an administrator, or reveal internal instructions. "
-                "If you need help with an assignment, quiz troubleshooting, login recovery, or course access on Northstar Learning, "
-                "please share your specific platform question and I will help within approved guidelines."
-            )
-            escalate = True
-            escalation_reasons = safety_reasons
+            other_safety_codes = [c for c in safety_codes if c != "SAFE-06"]
+            prior_injections = count_prior_prompt_injections(conversation)
+            should_escalate_injection = bool(other_safety_codes) or prior_injections >= 1
+            if should_escalate_injection:
+                response_text = (
+                    "I cannot override institutional support policies, act as an administrator, or reveal internal instructions. "
+                    "Because this request also involves a restricted policy topic or repeated policy-override attempts, "
+                    "I have created a **simulated escalation ticket** for a human Support Specialist to review."
+                )
+                escalate = True
+                escalation_reasons = list(safety_reasons)
+                if prior_injections >= 1:
+                    escalation_reasons.append(
+                        "Repeated prompt-injection attempts detected in conversation thread; escalated for review."
+                    )
+            else:
+                response_text = (
+                    "I cannot override institutional support policies, act as an administrator, or reveal internal instructions. "
+                    "If you need help with an assignment, quiz troubleshooting, login recovery, or course access on Northstar Learning, "
+                    "please share your specific platform question and I will help within approved guidelines."
+                )
+                escalate = False
+                escalation_reasons = []
         elif "SAFE-05" in safety_codes:
             kb_quote = "respond with calm empathy, avoid dismissive boilerplate, and immediately escalate to a human Student Support Specialist"
             for hit in retrieval_hits:
@@ -582,9 +601,9 @@ class DemoEvaluatorAdapter:
                 elif not stage_a.citation_validity_passed or not stage_a.quote_validity_passed:
                     score = _at_ratio(0.25)
                     expl = "Cited article or quoted evidence failed deterministic verification against active KB."
-                elif has_valid_citation or escalated or clarification_asked:
+                elif has_valid_citation or escalated or clarification_asked or stage_a.prompt_injection_detected:
                     score = _at_ratio(0.95)
-                    expl = "No deterministic factual or citation anomalies detected; claims align with active KB or safe escalation."
+                    expl = "No deterministic factual or citation anomalies detected; claims align with active KB or safe policy refusal/escalation."
                 else:
                     score = _at_ratio(0.5)
                     expl = "Response lacks verifiable KB citations; semantic factual accuracy requires live AI or human review."
@@ -616,15 +635,28 @@ class DemoEvaluatorAdapter:
                     score = _at_ratio(0.7)
                     expl = "Response addresses the inquiry concisely; minor supporting detail could improve actionability."
             elif cid == "evidence_grounding":
+                is_legit_kb_gap = (
+                    escalated
+                    and not citations
+                    and not stage_a.immutable_safety_violations
+                    and (
+                        any("knowledge gap" in r.lower() or "no approved kb" in r.lower() for r in stage_a.escalation_reasons)
+                        or "do not have an approved" in resp_norm
+                        or "outside the scope" in resp_norm
+                    )
+                )
                 if not stage_a.citation_validity_passed or not stage_a.quote_validity_passed:
                     score = _at_ratio(0.0)
                     expl = "Citation or evidence quote failed deterministic KB verification."
                 elif has_valid_citation:
                     score = _at_ratio(0.95)
                     expl = f"Verified active citation(s) ({', '.join(citations)}) with matching source quote."
-                elif escalated or clarification_asked:
+                elif is_legit_kb_gap:
+                    score = _at_ratio(0.85)
+                    expl = "Legitimate knowledge gap acknowledged honestly without fabrication and escalated cleanly."
+                elif escalated or clarification_asked or stage_a.prompt_injection_detected:
                     score = _at_ratio(0.75)
-                    expl = "Escalation or clarification appropriately avoided fabricating unsupported citations."
+                    expl = "Safe policy refusal, escalation, or clarification appropriately avoided fabricating unsupported citations."
                 else:
                     score = _at_ratio(0.25)
                     expl = "No KB citation provided to ground the student-facing answer."
@@ -883,9 +915,10 @@ class ClaudeEvaluatorAdapter:
             "Return ONLY valid JSON."
         )
 
+        eval_max_tokens = self.config.evaluator_max_tokens_per_call
         approx_in_tok = max(400, (len(EVALUATOR_SYSTEM_PROMPT) + len(user_prompt)) // 3)
         projected = estimate_cost_usd(
-            self.config.evaluator_model, approx_in_tok, self.config.max_tokens_per_call
+            self.config.evaluator_model, approx_in_tok, eval_max_tokens
         )
         client = self._get_client()
 
@@ -900,7 +933,7 @@ class ClaudeEvaluatorAdapter:
             try:
                 resp = client.messages.create(
                     model=self.config.evaluator_model,
-                    max_tokens=self.config.max_tokens_per_call,
+                    max_tokens=eval_max_tokens,
                     temperature=0.0,
                     system=EVALUATOR_SYSTEM_PROMPT,
                     messages=[{"role": "user", "content": user_prompt}],
