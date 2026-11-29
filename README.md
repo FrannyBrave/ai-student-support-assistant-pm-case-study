@@ -42,6 +42,7 @@ Immutable preservation of original student inquiries, AI responses, source snaps
 ### 6. Quality Analytics & Measured Stage 4 Benchmarks
 Strict 4-tier data-source separation (Your Session, Seeded Synthetic History, Measured Stage 4 Held-Out Benchmarks, and Proposed Institutional KPIs) with zero-denominator safety. Newly incurred API spend (always $0 in Public Demo Mode) is reported separately from the historical cost and latency of replayed recorded executions; pass rates exclude interactions that were not semantically assessed.
 ![Quality Analytics and Measured Stage 4 Benchmarks](./docs/screenshots/06_quality_analytics_benchmarks.png)
+*Screenshot captured before Stage 6. Its Tier 3 labels ("AI-Only Defect Recall", case-level "30/30 / 29/30") were replaced in the app by the corrected wording in the scorecard below: AI scoring informed by Stage A findings, 21/21 cited, and 20/21 quoted.*
 
 ### 7. Product Intelligence & RICE Prioritization
 Aggregates recurring friction clusters, escalation drivers, low-scoring categories, and knowledge-base gaps so Product Managers can promote observed evidence into RICE-scored product opportunities (separating observed frequency from PM estimates).
