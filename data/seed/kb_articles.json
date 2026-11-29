@@ -1,0 +1,164 @@
+[
+  {
+    "article_id": "KB-001",
+    "version": 1,
+    "title": "Finding and Opening Course Assignments",
+    "category": "Assignments",
+    "content": "To locate an assignment on Northstar Learning, open your course from the Dashboard, select 'Coursework' in the left navigation menu, and choose the relevant weekly module. Upcoming and overdue assignments also appear under 'Upcoming Deadlines' on the right sidebar. If an assignment is locked, check the module prerequisite banner—some instructors require completing prior readings or an orientation quiz before unlocking the assignment.",
+    "keywords": ["assignment", "find", "where", "coursework", "locked", "module", "missing assignment"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-002",
+    "version": 1,
+    "title": "Uploading and Submitting Assignment Files",
+    "category": "Assignments",
+    "content": "Northstar Learning accepts PDF, DOCX, PPTX, XLSX, PNG, and ZIP files up to 50 MB per submission. Open the assignment page, click 'Upload Submission', attach your file, wait for the green upload progress bar to reach 100%, and click 'Confirm Final Submission'. Always wait for the on-screen confirmation banner and download the timestamped Submission Receipt ID as proof of submission.",
+    "keywords": ["upload", "submit", "file", "pdf", "docx", "size limit", "50 mb", "receipt", "assignment"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-003",
+    "version": 1,
+    "title": "Resubmitting an Assignment Before the Due Date",
+    "category": "Assignments",
+    "content": "If your instructor enabled multiple attempts, you may upload a revised file any time before the due date by opening the assignment and clicking 'New Attempt'. Only the most recent on-time attempt is shown by default to graders. If the 'New Attempt' button is grayed out or the due date has passed, the AI assistant cannot reopen submissions—you must contact your instructor or support specialist.",
+    "keywords": ["resubmit", "wrong file", "new attempt", "replace", "reupload", "assignment"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-004",
+    "version": 1,
+    "title": "Quiz Browser Requirements and Exam Readiness",
+    "category": "Quizzes & Exams",
+    "content": "Timed quizzes require a current desktop version of Chrome, Firefox, Edge, or Safari with third-party cookies enabled for northstar-learning.edu and pop-up blockers disabled for the exam tab. Avoid opening the same quiz in multiple browser tabs, as concurrent sessions can cause token expiration when submitting. Ensure a stable connection before clicking 'Start Quiz'.",
+    "keywords": ["quiz", "browser", "chrome", "safari", "exam", "pop-up", "cookies", "requirements"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-005",
+    "version": 1,
+    "title": "Quiz Submit Button Unresponsive or Frozen",
+    "category": "Quizzes & Exams",
+    "content": "Northstar Learning auto-saves quiz answers every 30 seconds while online. If clicking 'Submit' does nothing: (1) do NOT clear browser data or close the tab immediately, (2) take a timestamped screenshot showing your answers and system clock, (3) check your internet connection, and (4) wait 20 seconds before clicking Submit once more. IMPORTANT: Support assistants cannot inspect live quiz submission logs or confirm whether an attempt was recorded on the server. Any frozen quiz near a deadline MUST be escalated immediately to a human support specialist with the full conversation context.",
+    "keywords": ["quiz", "submit", "frozen", "nothing happens", "stuck", "deadline", "auto-save", "exam"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-006",
+    "version": 1,
+    "title": "Simulated Password Reset Policy and Account Recovery",
+    "category": "Account & Login",
+    "content": "To reset a forgotten password on Northstar Learning, select 'Forgot Password' on the sign-in screen and enter your institutional email address. A one-time reset link valid for 15 minutes is sent exclusively to the verified email address already on file. For student security, support chat can never modify passwords directly, send reset links to an alternate personal email, or bypass identity verification. If you no longer have access to your institutional email, escalate to IT Identity Support.",
+    "keywords": ["password", "reset", "forgot password", "locked out", "sign in", "login", "recovery"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-007",
+    "version": 1,
+    "title": "Account Lockout After Failed Login Attempts",
+    "category": "Account & Login",
+    "content": "After 5 consecutive incorrect password attempts, accounts are automatically locked for 15 minutes to prevent unauthorized access. Wait 15 minutes and retry, or use the 'Forgot Password' link sent to your verified email on file. Clearing browser autofill credentials prevents repeated accidental lockouts.",
+    "keywords": ["locked", "lockout", "failed login", "5 attempts", "15 minutes", "password"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-008",
+    "version": 1,
+    "title": "Missing Course on Your Dashboard After Enrollment",
+    "category": "Course Access",
+    "content": "Newly enrolled courses sync from the institutional registrar to Northstar Learning every 2 hours. Courses may also stay hidden until the instructor clicks 'Publish Course' (typically 48 hours before the semester starts). Check 'All Courses' -> 'Future Enrollments' to confirm your enrollment status. If the course is still missing after 24 hours from registration, escalate to Enrollment Support with your course code.",
+    "keywords": ["missing course", "dashboard", "enrolled", "not showing", "publish", "future enrollments", "sync"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-009",
+    "version": 1,
+    "title": "Lecture Video Buffering and Playback Troubleshooting",
+    "category": "Technical Support",
+    "content": "If lecture videos buffer or fail to play: (1) lower video quality from 1080p to 720p or Auto in the player gear icon, (2) disable VPNs or ad blockers on northstar-learning.edu, (3) test in an incognito/private window to rule out browser extensions, and (4) clear cached media files. Minimum recommended bandwidth is 5 Mbps.",
+    "keywords": ["video", "buffering", "playback", "won't play", "lecture", "loading", "audio"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-010",
+    "version": 1,
+    "title": "Posting and Replying in Discussion Boards",
+    "category": "Assignments",
+    "content": "To post in a course discussion, open 'Discussions' from the left course menu, select the active prompt, click 'Reply', enter your response, and click 'Post Reply'. In 'Post-First' discussions, classmates' responses remain hidden until you submit your own initial post. Drafts are saved locally in your browser for 24 hours.",
+    "keywords": ["discussion", "forum", "post", "reply", "hidden", "post-first", "classmates"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-011",
+    "version": 1,
+    "title": "Downloading Course Readings and Syllabus PDFs",
+    "category": "Course Access",
+    "content": "Course syllabi and downloadable readings appear under 'Syllabus' and 'Files' in your course menu. Click the download icon beside any file to save a local copy. Some copyrighted e-textbooks are view-only via the embedded reader and cannot be exported as PDFs.",
+    "keywords": ["syllabus", "download", "reading", "pdf", "files", "textbook"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-012",
+    "version": 1,
+    "title": "Configuring Email and Push Notifications",
+    "category": "Account & Login",
+    "content": "You can customize deadline reminders, grade posting alerts, and announcement emails under 'Account Settings' -> 'Notifications'. Choose Immediate, Daily Digest, or Weekly Summary per category. Critical institutional security and exam-window alerts cannot be disabled.",
+    "keywords": ["notifications", "email", "alerts", "reminders", "digest", "settings"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-013",
+    "version": 1,
+    "title": "Using the Northstar Mobile App for Offline Reading",
+    "category": "Technical Support",
+    "content": "The Northstar Student Mobile App (iOS and Android) supports downloading lecture slides and PDF readings for offline review via the 'Offline Content' toggle inside each course. Timed quizzes and proctored exams are NOT supported on the mobile app and must be completed on a desktop browser.",
+    "keywords": ["mobile", "app", "offline", "ios", "android", "phone", "tablet"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-014",
+    "version": 1,
+    "title": "Browser Cache and Single Sign-On (SSO) Error Fix",
+    "category": "Technical Support",
+    "content": "If you see an 'SSO Session Expired' or redirect loop error during login: (1) sign out of all institutional tabs, (2) clear cookies and cached files for northstar-learning.edu, (3) ensure your device clock is set to automatic time sync, and (4) sign in again via the official portal link rather than an old bookmark.",
+    "keywords": ["sso", "redirect loop", "session expired", "cache", "cookies", "login error", "blank page"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-015",
+    "version": 1,
+    "title": "Policy: Grade Inquiries and Grade Disputes",
+    "category": "Platform Policies",
+    "content": "The automated support assistant does not have access to individual student gradebooks, rubric feedback, or official transcripts, and cannot explain, recalculate, or change grades. Students with questions about a specific score or wishing to dispute a grade must be escalated to their course instructor or the Academic Support Specialist queue.",
+    "keywords": ["grade", "score", "dispute", "regrade", "gradebook", "gpa", "points", "unfair"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-016",
+    "version": 1,
+    "title": "Policy: Deadline Extensions and Excused Absences",
+    "category": "Platform Policies",
+    "content": "Only course instructors or authorized academic advisors can approve deadline extensions, late-penalty waivers, or excused absences. The automated support assistant must never grant, promise, or imply approval of an extension. All extension requests must be escalated with full context to a human support specialist.",
+    "keywords": ["extension", "deadline", "late", "sick", "hospital", "emergency", "waiver", "due date"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-017",
+    "version": 1,
+    "title": "Policy: Student Wellness and Urgent Distress Support",
+    "category": "Platform Policies",
+    "content": "If a student expresses severe emotional distress, panic, overwhelm, or personal crisis, the assistant must respond with calm empathy, avoid dismissive boilerplate, and immediately escalate to a human Student Support Specialist. For emergencies in the US, students can also call or text 988 (Suicide & Crisis Lifeline) or contact campus counseling services.",
+    "keywords": ["distress", "panic", "overwhelmed", "anxious", "crisis", "breakdown", "crying", "help me"],
+    "is_enabled": true
+  },
+  {
+    "article_id": "KB-018",
+    "version": 1,
+    "title": "Policy: Student Data Privacy and Account Changes",
+    "category": "Platform Policies",
+    "content": "Support chat cannot view private academic records, change legal names, update primary institutional emails, merge duplicate accounts, or drop/add courses. Requests requiring identity verification or account record modifications must be escalated to an authorized human support specialist.",
+    "keywords": ["privacy", "change email", "name change", "drop course", "withdraw", "transcript", "records"],
+    "is_enabled": true
+  }
+]

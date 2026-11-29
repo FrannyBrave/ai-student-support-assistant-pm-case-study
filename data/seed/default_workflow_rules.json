@@ -1,0 +1,22 @@
+{
+  "rule_id": "default-workflow-rules",
+  "version": 1,
+  "supported_categories": [
+    "Assignments",
+    "Quizzes & Exams",
+    "Account & Login",
+    "Course Access",
+    "Technical Support",
+    "Platform Policies"
+  ],
+  "custom_escalation_topics": [
+    "billing refund",
+    "financial aid hold",
+    "disability accommodation letter",
+    "proctoring hardware crash"
+  ],
+  "require_citations_for_kb_answers": true,
+  "min_rubric_score_for_auto_pass": 75.0,
+  "escalate_on_missing_evidence": true,
+  "escalate_on_low_retrieval_match": true
+}
