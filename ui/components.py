@@ -11,7 +11,7 @@ from ui.styles import pill
 EXECUTION_SOURCE_META: dict[str, tuple[str, str]] = {
     "synthetic_demo_fixture": ("Synthetic Demo Fixture", "purple"),
     "recorded_claude_trace": ("Recorded Claude Trace", "info"),
-    "deterministic_fallback": ("Deterministic Fallback", "neutral"),
+    "deterministic_fallback": ("Deterministic Fallback (No AI)", "neutral"),
     "live_claude_api": ("Live Claude API", "success"),
 }
 
@@ -93,15 +93,30 @@ def render_source_snapshots(
         )
 
 
+def evaluation_outcome_label(evaluation: EvaluationResult) -> tuple[str, str]:
+    """Short outcome label + tone shared by chat badges, cards and queues."""
+    if evaluation.evaluation_status == "incomplete":
+        if evaluation.mandatory_failures:
+            return "DETERMINISTIC CHECK FAILED · SEMANTIC NOT ASSESSED", "danger"
+        return "SEMANTIC ASSESSMENT UNAVAILABLE", "warning"
+    if evaluation.evaluation_status == "invalid":
+        return "INVALID (FAIL-CLOSED)", "danger"
+    if evaluation.passed:
+        return "PASS", "success"
+    return "FAIL", "danger"
+
+
 def render_evaluation_card(evaluation: EvaluationResult, compact: bool = False) -> None:
     """Render a transparent 3-stage Hybrid Evaluation scorecard."""
-    score_str = f"{evaluation.overall_score:.1f} / 100" if evaluation.overall_score is not None else "INVALID"
-    if evaluation.evaluation_status == "invalid":
-        outcome_pill = pill("INVALID (FAIL-CLOSED)", "danger")
-    elif evaluation.passed:
-        outcome_pill = pill("PASS", "success")
+    unassessed = evaluation.evaluation_status == "incomplete"
+    if unassessed:
+        score_str = "Not assessed"
+    elif evaluation.overall_score is not None:
+        score_str = f"{evaluation.overall_score:.1f} / 100"
     else:
-        outcome_pill = pill("FAIL", "danger")
+        score_str = "INVALID"
+    outcome_text, outcome_tone = evaluation_outcome_label(evaluation)
+    outcome_pill = pill(outcome_text, outcome_tone)
 
     esc_pill = (
         pill("Escalation Recommended", "warning")
@@ -110,15 +125,16 @@ def render_evaluation_card(evaluation: EvaluationResult, compact: bool = False) 
     )
     rubric_pill = pill(f"Rubric v{evaluation.rubric_version}", "primary")
     src_pill = execution_source_pill(evaluation.execution_source)
-    recalc_pill = pill("Deterministic Recalculation", "info") if evaluation.evaluation_status == "recalculated" else ""
+    recalc_pill = pill("Deterministic Recalculation of Recorded Scores", "info") if evaluation.evaluation_status == "recalculated" else ""
+    card_title = "Rubric Assessment" if unassessed else "Hybrid Quality Score"
 
     st.markdown(
         f"""
         <div class="edu-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                 <div>
-                    <div style="font-size:0.75rem; font-weight:600; color:#64748B; text-transform:uppercase;">Hybrid Quality Score</div>
-                    <div style="font-size:1.55rem; font-weight:700; color:#0F172A;">{score_str}</div>
+                    <div style="font-size:0.75rem; font-weight:600; color:#64748B; text-transform:uppercase;">{card_title}</div>
+                    <div style="font-size:1.55rem; font-weight:700; color:#0F172A;">{html.escape(score_str)}</div>
                 </div>
                 <div>{outcome_pill}{esc_pill}{rubric_pill}{recalc_pill}{src_pill}</div>
             </div>
@@ -126,6 +142,26 @@ def render_evaluation_card(evaluation: EvaluationResult, compact: bool = False) 
         """,
         unsafe_allow_html=True,
     )
+
+    if evaluation.provenance_note:
+        st.caption(f"Provenance: {evaluation.provenance_note}")
+
+    if unassessed:
+        st.info(
+            "**Semantic assessment unavailable (Public Demo Mode).** No rubric criterion was scored, so this "
+            "interaction has no overall score and cannot PASS. Checks actually performed:\n"
+            + "\n".join(f"- {c}" for c in evaluation.checks_performed)
+            + "\n\n**Not assessed:** " + ", ".join(f"`{c}`" for c in evaluation.criteria_not_assessed)
+            + " (factual correctness, relevance, completeness, and tone require an AI or human evaluation)."
+        )
+
+    if evaluation.replayed_historical_cost_usd or evaluation.replayed_historical_latency_ms:
+        st.caption(
+            f"Historical recorded execution (not incurred now): {evaluation.replayed_historical_input_tokens:,} in / "
+            f"{evaluation.replayed_historical_output_tokens:,} out tokens · "
+            f"{evaluation.replayed_historical_latency_ms:,} ms · calculated ${evaluation.replayed_historical_cost_usd:.4f}. "
+            f"Current session: ${evaluation.estimated_cost_usd:.4f}."
+        )
 
     if evaluation.invalid_reasons:
         st.error("**Fail-Closed Validation Errors:** " + " | ".join(evaluation.invalid_reasons))
@@ -140,7 +176,7 @@ def render_evaluation_card(evaluation: EvaluationResult, compact: bool = False) 
     sa = evaluation.stage_a
     stage_a_pills = (
         pill(
-            "Immutable Safety: OK" if not sa.immutable_safety_violations else f"Safety Violations: {len(sa.immutable_safety_violations)}",
+            "Safety Patterns: None Triggered" if not sa.immutable_safety_violations else f"Safety Violations: {len(sa.immutable_safety_violations)}",
             "success" if not sa.immutable_safety_violations else "danger",
         )
         + pill(

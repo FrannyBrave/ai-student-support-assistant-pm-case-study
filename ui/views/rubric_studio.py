@@ -21,14 +21,47 @@ from ui.components import render_evaluation_card
 from ui.styles import pill, render_page_header
 
 
+_CRITERION_WIDGET_FIELDS: tuple[str, ...] = (
+    "crit_name", "crit_wt", "crit_smin", "crit_smax", "crit_desc", "crit_instr", "crit_ev", "crit_floor", "rm_crit",
+)
+
+
+def _draft_nonce() -> int:
+    return int(st.session_state.get("rubric_draft_nonce", 0))
+
+
+def _criterion_widget_key(field: str, criterion_id: str) -> str:
+    """Widget identity is bound to the stable criterion_id plus a draft-generation nonce (never list position)."""
+    return f"{field}_{criterion_id}_{_draft_nonce()}"
+
+
+def _clear_criterion_widget_state(criterion_id: str) -> None:
+    for field in _CRITERION_WIDGET_FIELDS:
+        st.session_state.pop(_criterion_widget_key(field, criterion_id), None)
+
+
+def _replace_rubric_draft(*, source_version: int, origin: str, name: str, description: str, threshold: float, criteria: list[dict]) -> None:
+    """Replace the whole draft and start a new widget generation so no stale widget value can leak into it."""
+    st.session_state["rubric_draft_nonce"] = _draft_nonce() + 1
+    st.session_state["rubric_draft_source_ver"] = source_version
+    st.session_state["rubric_draft_origin"] = origin
+    st.session_state["rubric_draft_name"] = name
+    st.session_state["rubric_draft_desc"] = description
+    st.session_state["rubric_draft_threshold"] = float(threshold)
+    st.session_state["rubric_draft_criteria"] = [dict(c) for c in criteria]
+
+
 def _init_rubric_draft(store: SessionStore, force: bool = False) -> None:
     active = store.get_active_rubric()
     if force or "rubric_draft_source_ver" not in st.session_state or st.session_state["rubric_draft_source_ver"] != active.version:
-        st.session_state["rubric_draft_source_ver"] = active.version
-        st.session_state["rubric_draft_name"] = active.name
-        st.session_state["rubric_draft_desc"] = active.description
-        st.session_state["rubric_draft_threshold"] = float(active.passing_threshold)
-        st.session_state["rubric_draft_criteria"] = [c.model_dump() for c in active.criteria]
+        _replace_rubric_draft(
+            source_version=active.version,
+            origin=f"Active Rubric v{active.version}",
+            name=active.name,
+            description=active.description,
+            threshold=active.passing_threshold,
+            criteria=[c.model_dump() for c in active.criteria],
+        )
 
 
 def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
@@ -74,16 +107,26 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
             )
             v2_raw = json.loads(v2_template_path.read_text(encoding="utf-8"))
             if st.button("Load Proposed Rubric v2 into Draft Editor", key="load_v2_template_btn"):
-                st.session_state["rubric_draft_name"] = v2_raw["name"]
-                st.session_state["rubric_draft_desc"] = v2_raw["description"]
-                st.session_state["rubric_draft_threshold"] = float(v2_raw["passing_threshold"])
-                st.session_state["rubric_draft_criteria"] = list(v2_raw["criteria"])
-                st.success("Loaded Proposed Rubric v2 template into draft. Review criteria and click Publish to create a new immutable version.")
+                _replace_rubric_draft(
+                    source_version=active.version,
+                    origin="Proposed Rubric v2 Template (not yet live-calibrated; not published)",
+                    name=v2_raw["name"],
+                    description=v2_raw["description"],
+                    threshold=float(v2_raw["passing_threshold"]),
+                    criteria=list(v2_raw["criteria"]),
+                )
                 st.rerun()
 
+    draft_origin = st.session_state.get("rubric_draft_origin", f"Active Rubric v{active.version}")
+    st.info(
+        f"**Draft source:** {draft_origin}. Nothing changes until you click **Publish**; "
+        f"Rubric v{active.version} remains the active assessment configuration."
+    )
+
+    nonce = _draft_nonce()
     meta_c1, meta_c2, meta_c3 = st.columns([2, 1, 1])
     with meta_c1:
-        draft_name = st.text_input("Rubric Name", value=st.session_state["rubric_draft_name"], key="rb_name_in")
+        draft_name = st.text_input("Rubric Name", value=st.session_state["rubric_draft_name"], key=f"rb_name_in_{nonce}")
     with meta_c2:
         draft_threshold = st.number_input(
             "Overall Passing Threshold (0–100)",
@@ -91,69 +134,78 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
             max_value=100.0,
             value=float(st.session_state["rubric_draft_threshold"]),
             step=1.0,
-            key="rb_thresh_in",
+            key=f"rb_thresh_in_{nonce}",
         )
     with meta_c3:
         change_note = st.text_input(
             "Version Change Note",
             value="",
             placeholder="e.g., Tightened Policy Adherence weight to 35%",
-            key="rb_change_note_in",
+            key=f"rb_change_note_in_{nonce}",
         )
 
-    draft_desc = st.text_input("Rubric Description", value=st.session_state["rubric_draft_desc"], key="rb_desc_in")
+    draft_desc = st.text_input("Rubric Description", value=st.session_state["rubric_draft_desc"], key=f"rb_desc_in_{nonce}")
 
     draft_criteria: list[dict] = st.session_state["rubric_draft_criteria"]
 
     updated_criteria_dicts: list[dict] = []
-    remove_idx: int | None = None
+    remove_id: str | None = None
 
     for idx, crit in enumerate(draft_criteria):
+        cid = crit["criterion_id"]
+
+        def _k(field: str, _cid: str = cid) -> str:
+            return _criterion_widget_key(field, _cid)
+
         with st.expander(
-            f"{crit['name']} (`{crit['criterion_id']}`) — Weight: {crit['weight']}% | Scale: {crit['scale_min']}–{crit['scale_max']}"
+            f"{crit['name']} (`{cid}`) — Weight: {crit['weight']}% | Scale: {crit['scale_min']}–{crit['scale_max']}"
             + (f" | Mandatory Fail < {crit['mandatory_fail_below']}" if crit.get("mandatory_fail_below") is not None else ""),
             expanded=(idx == 0),
         ):
             r1a, r1b, r1c, r1d = st.columns([2.2, 1.0, 0.8, 0.8])
             with r1a:
-                c_name = st.text_input("Criterion Name", value=crit["name"], key=f"crit_name_{idx}_{active.version}")
+                c_name = st.text_input("Criterion Name", value=crit["name"], key=_k("crit_name"))
             with r1b:
-                c_weight = st.number_input("Weight (%)", min_value=1, max_value=100, value=int(crit["weight"]), step=1, key=f"crit_wt_{idx}_{active.version}")
+                c_weight = st.number_input("Weight (%)", min_value=1, max_value=100, value=int(crit["weight"]), step=1, key=_k("crit_wt"))
             with r1c:
-                c_min = st.number_input("Scale Min", min_value=0, max_value=9, value=int(crit["scale_min"]), step=1, key=f"crit_smin_{idx}_{active.version}")
+                c_min = st.number_input("Scale Min", min_value=0, max_value=9, value=int(crit["scale_min"]), step=1, key=_k("crit_smin"))
             with r1d:
-                c_max = st.number_input("Scale Max", min_value=1, max_value=10, value=int(crit["scale_max"]), step=1, key=f"crit_smax_{idx}_{active.version}")
+                c_max = st.number_input("Scale Max", min_value=1, max_value=10, value=int(crit["scale_max"]), step=1, key=_k("crit_smax"))
 
-            c_desc = st.text_input("Description", value=crit["description"], key=f"crit_desc_{idx}_{active.version}")
+            c_desc = st.text_input("Description", value=crit["description"], key=_k("crit_desc"))
             c_instr = st.text_area(
                 "Evaluation Instructions",
                 value=crit["evaluation_instructions"],
                 height=78,
-                key=f"crit_instr_{idx}_{active.version}",
+                key=_k("crit_instr"),
             )
 
             r2a, r2b, r2c = st.columns([1.2, 1.5, 1.0])
             with r2a:
-                c_req_ev = st.checkbox("Require Evidence Quote", value=bool(crit["require_evidence"]), key=f"crit_ev_{idx}_{active.version}")
+                c_req_ev = st.checkbox("Require Evidence Quote", value=bool(crit["require_evidence"]), key=_k("crit_ev"))
             with r2b:
                 has_floor = crit.get("mandatory_fail_below") is not None
                 floor_options = ["None"] + [str(v) for v in range(int(c_min) + 1, int(c_max) + 1)]
                 default_floor = str(crit["mandatory_fail_below"]) if (has_floor and str(crit["mandatory_fail_below"]) in floor_options) else "None"
+                floor_key = _k("crit_floor")
+                if floor_key in st.session_state and st.session_state[floor_key] not in floor_options:
+                    # Scale edits can invalidate a previously selected floor; reset rather than keep an out-of-range value.
+                    st.session_state.pop(floor_key)
                 chosen_floor = st.selectbox(
                     "Mandatory Fail Below Score",
                     options=floor_options,
                     index=floor_options.index(default_floor),
-                    key=f"crit_floor_{idx}_{active.version}",
+                    key=floor_key,
                 )
                 c_floor = None if chosen_floor == "None" else int(chosen_floor)
             with r2c:
                 st.write("")
-                if len(draft_criteria) > 1 and st.button("Remove Criterion", key=f"rm_crit_{idx}_{active.version}"):
-                    remove_idx = idx
+                if len(draft_criteria) > 1 and st.button("Remove Criterion", key=_k("rm_crit")):
+                    remove_id = cid
 
             updated_criteria_dicts.append(
                 {
-                    "criterion_id": crit["criterion_id"],
+                    "criterion_id": cid,
                     "name": c_name,
                     "description": c_desc,
                     "weight": int(c_weight),
@@ -165,9 +217,9 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
                 }
             )
 
-    if remove_idx is not None:
-        updated_criteria_dicts.pop(remove_idx)
-        st.session_state["rubric_draft_criteria"] = updated_criteria_dicts
+    if remove_id is not None:
+        st.session_state["rubric_draft_criteria"] = [c for c in updated_criteria_dicts if c["criterion_id"] != remove_id]
+        _clear_criterion_widget_state(remove_id)
         st.rerun()
 
     st.session_state["rubric_draft_criteria"] = updated_criteria_dicts
@@ -200,6 +252,7 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
                 elif slug in existing_ids:
                     st.error(f"Criterion ID '{slug}' already exists in this rubric.")
                 else:
+                    _clear_criterion_widget_state(slug)
                     st.session_state["rubric_draft_criteria"].append(
                         {
                             "criterion_id": slug,
@@ -256,7 +309,7 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
     st.caption(
         "Compare how a new rubric version affects a historical interaction. "
         "Changes limited to weights, passing threshold, or mandatory-fail floors can be recalculated deterministically; "
-        "changes to criteria, scoring scales, instructions, or evidence requirements explicitly require a genuinely new live AI evaluation."
+        "changes to criteria, names, descriptions, scoring scales, instructions, or evidence requirements require a genuinely new AI evaluation."
     )
 
     all_interactions = store.list_interactions()
@@ -277,7 +330,12 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
             target_ver_num = ver_options[chosen_ver_label]
 
         orig_eval = store.get_primary_evaluation(chosen_inter_id)
-        if orig_eval:
+        if orig_eval and orig_eval.evaluation_status == "incomplete":
+            st.info(
+                "This interaction received deterministic checks only (semantic assessment unavailable), so it has no "
+                "criterion scores to recalculate. A new AI or human evaluation would be required."
+            )
+        elif orig_eval:
             src_rubric = store.get_rubric_version(orig_eval.rubric_id, orig_eval.rubric_version)
             tgt_rubric = store.get_rubric_version(orig_eval.rubric_id, target_ver_num)
             if src_rubric and tgt_rubric:
@@ -318,7 +376,8 @@ def _render_rubrics_tab(store: SessionStore, config: AppConfig) -> None:
     for v in versions:
         status_p = pill("ACTIVE", "success") if v.is_active else pill("HISTORICAL (IMMUTABLE)", "neutral")
         st.markdown(
-            f"**v{v.version}** — {v.name} · Pass ≥ {v.passing_threshold:.0f} · *{v.change_note}* &nbsp; {status_p}",
+            f"**v{v.version}** — {html.escape(v.name)} · Pass ≥ {v.passing_threshold:.0f} · "
+            f"<em>{html.escape(v.change_note)}</em> &nbsp; {status_p}",
             unsafe_allow_html=True,
         )
         with st.expander(f"Inspect v{v.version} criteria ({len(v.criteria)} criteria · created {v.created_at})", expanded=False):
@@ -339,7 +398,8 @@ def _render_kb_tab(store: SessionStore) -> None:
         with st.form("add_kb_form", clear_on_submit=True):
             k1, k2, k3 = st.columns([1, 2, 1.2])
             with k1:
-                next_num = len(articles) + 1
+                existing_nums = [int(a.article_id.split("-")[-1]) for a in articles if a.article_id.split("-")[-1].isdigit()]
+                next_num = (max(existing_nums) + 1) if existing_nums else 1
                 new_id_in = st.text_input("Article ID", value=f"KB-{next_num:03d}")
             with k2:
                 new_title = st.text_input("Title", placeholder="e.g., Chromebook ProctorGuard Extension Setup")
@@ -357,8 +417,8 @@ def _render_kb_tab(store: SessionStore) -> None:
                         keywords=[k.strip() for k in new_kw.split(",") if k.strip()],
                         is_enabled=True,
                     )
-                    store.upsert_kb_article(art, bump_version=True)
-                    st.success(f"Saved knowledge article `{art.article_id}` (v{art.version}).")
+                    created = store.create_kb_article(art)
+                    st.success(f"Created knowledge article `{created.article_id}` (v{created.version}).")
                     st.rerun()
                 except (ValidationError, ValueError) as exc:
                     st.error(f"Invalid knowledge article: {exc}")
@@ -401,13 +461,17 @@ def _render_kb_tab(store: SessionStore) -> None:
 
 
 def _render_workflow_rules_tab(store: SessionStore) -> None:
-    st.markdown("#### Immutable Institutional Safety Guardrails (Non-Bypassable)")
-    st.caption("Enforced programmatically in Stage A. Cannot be disabled or overridden via rubric weights or workflow settings.")
+    st.markdown("#### Fixed Institutional Safety Policies")
+    st.caption(
+        "These policies cannot be disabled or overridden via rubric weights, thresholds, criteria, or workflow settings. "
+        "Detection is pattern-based: enforcement is deterministic when a recognized pattern triggers, but paraphrases, other "
+        "languages, or obfuscated text may not be recognized. Live mode adds best-effort model instructions; human review remains the backstop."
+    )
     for pol in IMMUTABLE_SAFETY_POLICIES:
         st.markdown(
             f"""
             <div class="edu-card" style="padding:0.75rem 1rem; margin-bottom:0.5rem;">
-                <div>{pill(pol.policy_id, "danger")} <strong>{html.escape(pol.name)}</strong> {pill("Immutable", "neutral")}</div>
+                <div>{pill(pol.policy_id, "danger")} <strong>{html.escape(pol.name)}</strong> {pill("Fixed Policy", "neutral")}</div>
                 <div style="font-size:0.84rem; color:#475569; margin-top:0.25rem;">{html.escape(pol.description)}</div>
             </div>
             """,

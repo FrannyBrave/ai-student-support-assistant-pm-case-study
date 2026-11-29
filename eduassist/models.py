@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, StrictFloat, StrictInt, field_validator, model_validator
 
 ExecutionSource = Literal[
     "synthetic_demo_fixture",
@@ -33,12 +33,15 @@ InquiryIntent = Literal[
     "student_distress",
     "account_mutation_restricted",
     "prompt_injection",
+    "private_records_restricted",
     "unsupported_out_of_scope",
 ]
 
 ResponseDisposition = Literal["approved", "rejected", "corrected"]
 EvaluatorAgreement = Literal["agree", "partially_agree", "disagree"]
-EvaluationStatus = Literal["valid", "invalid", "recalculated"]
+# "incomplete" = semantic rubric criteria were NOT assessed (deterministic Public Demo checks only).
+# It is distinct from "invalid" (an AI evaluation was attempted and failed validation) and never yields PASS.
+EvaluationStatus = Literal["valid", "invalid", "recalculated", "incomplete"]
 OpportunityStatus = Literal["identified", "under_review", "prioritized", "planned", "dismissed"]
 
 
@@ -208,7 +211,8 @@ class RawCriterionScoreInput(BaseModel):
     """Schema expected from Stage B structured evaluator output."""
 
     criterion_id: str
-    score: float
+    # Strict numeric type: booleans and numeric strings are rejected instead of being silently coerced.
+    score: StrictInt | StrictFloat
     evidence_quote: str = ""
     explanation: str = Field(min_length=3)
 
@@ -216,7 +220,7 @@ class RawCriterionScoreInput(BaseModel):
 class RawEvaluatorPayload(BaseModel):
     """Strict schema validated against Stage B AI evaluator JSON output."""
 
-    rubric_version: int
+    rubric_version: StrictInt
     criterion_scores: list[RawCriterionScoreInput]
     summary: str = ""
 
@@ -251,10 +255,20 @@ class EvaluationResult(BaseModel):
     escalation_reasons: list[str] = Field(default_factory=list)
     execution_source: ExecutionSource = "deterministic_fallback"
     model_name: str = "deterministic-evaluator-v1"
+    # Transparency: which checks actually ran and which rubric criteria were not assessed.
+    checks_performed: list[str] = Field(default_factory=list)
+    criteria_not_assessed: list[str] = Field(default_factory=list)
+    provenance_note: str = ""
+    # Current-session telemetry (actual work performed now; replay => 0 tokens / $0).
     latency_ms: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
     estimated_cost_usd: float = 0.0
+    # Historical telemetry of a replayed recorded Claude execution (NOT incurred in this session).
+    replayed_historical_latency_ms: int = 0
+    replayed_historical_input_tokens: int = 0
+    replayed_historical_output_tokens: int = 0
+    replayed_historical_cost_usd: float = 0.0
     created_at: str = Field(default_factory=utc_now_iso)
 
 
@@ -282,10 +296,15 @@ class SupportResponsePayload(BaseModel):
     escalation_reasons: list[str] = Field(default_factory=list)
     execution_source: ExecutionSource = "deterministic_fallback"
     model_name: str = "deterministic-support-v1"
+    provenance_note: str = ""
     latency_ms: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
     estimated_cost_usd: float = 0.0
+    replayed_historical_latency_ms: int = 0
+    replayed_historical_input_tokens: int = 0
+    replayed_historical_output_tokens: int = 0
+    replayed_historical_cost_usd: float = 0.0
 
 
 class SupportInteraction(BaseModel):
@@ -306,10 +325,15 @@ class SupportInteraction(BaseModel):
     ticket: SimulatedTicket | None = None
     execution_source: ExecutionSource = "deterministic_fallback"
     model_name: str = "deterministic-support-v1"
+    provenance_note: str = ""
     latency_ms: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
     estimated_cost_usd: float = 0.0
+    replayed_historical_latency_ms: int = 0
+    replayed_historical_input_tokens: int = 0
+    replayed_historical_output_tokens: int = 0
+    replayed_historical_cost_usd: float = 0.0
     created_at: str = Field(default_factory=utc_now_iso)
 
 

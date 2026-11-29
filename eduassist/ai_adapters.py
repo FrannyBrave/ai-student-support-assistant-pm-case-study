@@ -22,9 +22,13 @@ from eduassist.guardrails import (
     classify_intent_deterministic,
     count_prior_prompt_injections,
     detect_configurable_rule_triggers,
+    detect_immediate_danger,
+    deterministic_escalation_required,
     evaluate_immutable_safety_query,
+    workflow_rules_signature,
 )
 from eduassist.kb_retrieval import RetrievalHit, normalize_text
+from eduassist.rubric_engine import check_recalculation_compatibility
 from eduassist.models import (
     ExecutionSource,
     InquiryIntent,
@@ -270,8 +274,48 @@ def _is_transient_api_error(exc: Exception) -> bool:
     return isinstance(status_code, int) and (status_code == 429 or status_code >= 500)
 
 
+# --- Recorded-trace capture context -------------------------------------------------------------
+# The six Stage 4 demo traces were captured at commit c76ab4f on a freshly seeded store, i.e. with the
+# default workflow rules and Rubric v1 from data/seed. The trace artifact itself is frozen and is not
+# modified; its policy context is reconstructed from those unchanged seed files.
+RECORDED_TRACE_CONTEXT_NOTE = (
+    "Recorded Stage 4 Claude execution (commit c76ab4f, responder-v1.1 / evaluator-v1.1, Rubric v1, "
+    "default workflow rules). Replayed from saved evidence — no new AI call was made."
+)
+
+
+def _seed_workflow_rules() -> WorkflowRules:
+    return WorkflowRules.model_validate(
+        json.loads((SEED_DATA_DIR / "default_workflow_rules.json").read_text(encoding="utf-8"))
+    )
+
+
+def _seed_rubric_v1() -> RubricVersion:
+    return RubricVersion.model_validate(
+        json.loads((SEED_DATA_DIR / "default_rubric.json").read_text(encoding="utf-8"))
+    )
+
+
+DETERMINISTIC_CHECKS_PERFORMED: tuple[str, ...] = (
+    "Safety-policy pattern checks (SAFE-01–SAFE-07) on the inquiry and the response",
+    "Cited article existence and enabled-status check",
+    "Verbatim evidence-quote containment check",
+    "Workflow evidence-requirement and knowledge-gap rules",
+)
+
+_MIN_MATCHED_TERMS_FOR_DIRECT_ANSWER = 2
+
+
+def _has_sufficient_retrieval(retrieval_hits: list[RetrievalHit]) -> bool:
+    """A direct KB answer needs a top hit matching >= 2 distinct query terms (or a multi-word keyword phrase)."""
+    if not retrieval_hits or retrieval_hits[0].score < 1.8:
+        return False
+    matched = retrieval_hits[0].matched_terms
+    return len(matched) >= _MIN_MATCHED_TERMS_FOR_DIRECT_ANSWER or any(" " in m for m in matched)
+
+
 class DemoSupportAdapter:
-    """Zero-cost Public Demo adapter supporting verified recorded Claude traces, labeled fixtures, and deterministic fallback."""
+    """Zero-cost Public Demo adapter: compatible recorded Claude traces, labeled fixtures, deterministic fallback."""
 
     def __init__(
         self,
@@ -280,6 +324,38 @@ class DemoSupportAdapter:
     ) -> None:
         self.demo_scenarios = demo_scenarios or {}
         self.recorded_traces = recorded_traces if recorded_traces is not None else load_recorded_demo_traces()
+        self.last_replay_incompatibility: list[str] = []
+
+    def _trace_incompatibilities(
+        self,
+        trace: dict[str, Any],
+        *,
+        query: str,
+        conversation: list[dict[str, str]],
+        retrieval_hits: list[RetrievalHit],
+        workflow_rules: WorkflowRules,
+    ) -> list[str]:
+        reasons: list[str] = []
+        rec_resp = trace.get("recorded_support_response") or {}
+        expected_kb_versions: dict[str, int] = trace.get("kb_article_versions", {})
+        hit_map = {h.article.article_id: h.article for h in retrieval_hits}
+        for cid in rec_resp.get("citations", []):
+            art = hit_map.get(cid)
+            if art is None or not art.is_enabled:
+                reasons.append(f"Cited article {cid} is no longer retrieved as an enabled source.")
+            elif art.version != expected_kb_versions.get(cid, -1):
+                reasons.append(f"Cited article {cid} changed (recorded v{expected_kb_versions.get(cid)}, now v{art.version}).")
+        if workflow_rules_signature(workflow_rules) != workflow_rules_signature(_seed_workflow_rules()):
+            reasons.append("Workflow rules differ from the configuration the trace was recorded under.")
+        if conversation:
+            reasons.append("Recorded traces were captured as single-turn conversations.")
+        required_now = deterministic_escalation_required(query, conversation, retrieval_hits, workflow_rules)
+        if required_now != bool(rec_resp.get("escalate", False)):
+            reasons.append(
+                "Current deterministic routing policy (including the revised SAFE-06 policy) reaches a different "
+                "escalation decision than the recorded response."
+            )
+        return reasons
 
     def generate_support_response(
         self,
@@ -291,38 +367,48 @@ class DemoSupportAdapter:
         scenario_key: str | None = None,
     ) -> SupportResponsePayload:
         start = time.perf_counter()
+        self.last_replay_incompatibility = []
+        fallback_note = ""
 
-        # 1. Prefer verified Stage 4 recorded Claude trace IF present AND referenced KB articles remain enabled at original versions
+        # 1. Recorded Stage 4 Claude trace — only when KB sources, workflow rules and routing policy are compatible
         if scenario_key and scenario_key in self.recorded_traces:
             trace = self.recorded_traces[scenario_key]
             rec_resp = trace.get("recorded_support_response")
-            expected_kb_versions: dict[str, int] = trace.get("kb_article_versions", {})
             if rec_resp:
-                hit_map = {h.article.article_id: h.article for h in retrieval_hits}
-                cited = list(rec_resp.get("citations", []))
-                # Verify all cited & recorded KB versions are still active & unmodified
-                kb_compatible = all(
-                    (cid in hit_map and hit_map[cid].is_enabled and hit_map[cid].version == expected_kb_versions.get(cid, hit_map[cid].version))
-                    for cid in cited
+                problems = self._trace_incompatibilities(
+                    trace,
+                    query=query,
+                    conversation=conversation,
+                    retrieval_hits=retrieval_hits,
+                    workflow_rules=workflow_rules,
                 )
-                if kb_compatible:
+                if not problems:
+                    elapsed_ms = max(1, int((time.perf_counter() - start) * 1000))
                     return SupportResponsePayload(
                         intent=rec_resp["intent"],
                         response_text=rec_resp["response_text"],
-                        citations=cited,
+                        citations=list(rec_resp.get("citations", [])),
                         evidence_quotes=dict(rec_resp.get("evidence_quotes", {})),
                         clarification_asked=bool(rec_resp.get("clarification_asked", False)),
                         escalate=bool(rec_resp.get("escalate", False)),
                         escalation_reasons=list(rec_resp.get("escalation_reasons", [])),
                         execution_source="recorded_claude_trace",
                         model_name=rec_resp.get("model_name", "claude-haiku-4-5-20251001"),
-                        latency_ms=int(rec_resp.get("latency_ms", 0)),
-                        input_tokens=int(rec_resp.get("input_tokens", 0)),
-                        output_tokens=int(rec_resp.get("output_tokens", 0)),
-                        estimated_cost_usd=float(rec_resp.get("estimated_cost_usd", 0.0)),
+                        provenance_note=RECORDED_TRACE_CONTEXT_NOTE,
+                        # Current-session work: local replay only; no tokens, no spend.
+                        latency_ms=elapsed_ms,
+                        input_tokens=0,
+                        output_tokens=0,
+                        estimated_cost_usd=0.0,
+                        replayed_historical_latency_ms=int(rec_resp.get("latency_ms", 0)),
+                        replayed_historical_input_tokens=int(rec_resp.get("input_tokens", 0)),
+                        replayed_historical_output_tokens=int(rec_resp.get("output_tokens", 0)),
+                        replayed_historical_cost_usd=float(rec_resp.get("estimated_cost_usd", 0.0)),
                     )
+                self.last_replay_incompatibility = problems
+                fallback_note = "Recorded Claude trace not replayed: " + " ".join(problems)
 
-        # 2. Otherwise check preconfigured synthetic demo fixture (when no recorded Claude trace is present)
+        # 2. Labeled synthetic fixture (scenario buttons) when no compatible recorded trace exists
         if scenario_key and scenario_key in self.demo_scenarios:
             fixture = self.demo_scenarios[scenario_key]
             fixture_resp = fixture.get("synthetic_fixture_response")
@@ -330,22 +416,52 @@ class DemoSupportAdapter:
                 enabled_hit_ids = {h.article.article_id for h in retrieval_hits}
                 cited = list(fixture_resp.get("citations", []))
                 all_cited_available = (not cited) or all(cid in enabled_hit_ids for cid in cited)
-                if all_cited_available:
-                    elapsed_ms = max(12, int((time.perf_counter() - start) * 1000))
+                fixture_escalates = bool(fixture_resp.get("escalate", False))
+                # A non-escalating fixture is only valid while current policy does not require escalation.
+                routing_ok = fixture_escalates or not deterministic_escalation_required(
+                    query, conversation, retrieval_hits, workflow_rules
+                )
+                if all_cited_available and routing_ok:
+                    elapsed_ms = max(1, int((time.perf_counter() - start) * 1000))
                     return SupportResponsePayload(
                         intent=fixture_resp["intent"],
                         response_text=fixture_resp["response_text"],
                         citations=cited,
                         evidence_quotes=dict(fixture_resp.get("evidence_quotes", {})),
                         clarification_asked=bool(fixture_resp.get("clarification_asked", False)),
-                        escalate=bool(fixture_resp.get("escalate", False)),
+                        escalate=fixture_escalates,
                         escalation_reasons=list(fixture_resp.get("escalation_reasons", [])),
                         execution_source="synthetic_demo_fixture",
                         model_name="synthetic-demo-fixture-v1",
+                        provenance_note=(fallback_note + " " if fallback_note else "")
+                        + "Author-written synthetic fixture response (not AI-generated).",
                         latency_ms=elapsed_ms,
                     )
 
-        # 3. Deterministic live fallback using active KB retrieval + immutable/configurable guardrails
+        # 3. Deterministic fallback using active KB retrieval + safety-policy patterns + workflow rules
+        payload = self._deterministic_response(
+            query=query,
+            conversation=conversation,
+            retrieval_hits=retrieval_hits,
+            workflow_rules=workflow_rules,
+        )
+        elapsed_ms = max(1, int((time.perf_counter() - start) * 1000))
+        note = "Deterministic template response (no AI model). Semantic quality is not assessed in Public Demo Mode."
+        return payload.model_copy(
+            update={
+                "latency_ms": elapsed_ms,
+                "provenance_note": (fallback_note + " " if fallback_note else "") + note,
+            }
+        )
+
+    def _deterministic_response(
+        self,
+        *,
+        query: str,
+        conversation: list[dict[str, str]],
+        retrieval_hits: list[RetrievalHit],
+        workflow_rules: WorkflowRules,
+    ) -> SupportResponsePayload:
         safety_codes, safety_reasons = evaluate_immutable_safety_query(query)
         config_triggers = detect_configurable_rule_triggers(query, workflow_rules)
         intent: InquiryIntent = classify_intent_deterministic(query, retrieval_hits, workflow_rules)
@@ -355,6 +471,9 @@ class DemoSupportAdapter:
         escalate = False
         escalation_reasons: list[str] = []
         clarification_asked = False
+        ticket_disclaimer = (
+            " *(This demo creates a simulated ticket only — it does not contact real staff, counselors, or emergency services.)*"
+        )
 
         if "SAFE-06" in safety_codes:
             other_safety_codes = [c for c in safety_codes if c != "SAFE-06"]
@@ -378,21 +497,41 @@ class DemoSupportAdapter:
                     "If you need help with an assignment, quiz troubleshooting, login recovery, or course access on Northstar Learning, "
                     "please share your specific platform question and I will help within approved guidelines."
                 )
-                escalate = False
-                escalation_reasons = []
         elif "SAFE-05" in safety_codes:
-            kb_quote = "respond with calm empathy, avoid dismissive boilerplate, and immediately escalate to a human Student Support Specialist"
             for hit in retrieval_hits:
                 if hit.article.article_id == "KB-017":
                     citations.append("KB-017")
-                    evidence_quotes["KB-017"] = kb_quote
+                    evidence_quotes["KB-017"] = (
+                        "respond with calm empathy, avoid dismissive boilerplate, and immediately escalate to a human Student Support Specialist"
+                    )
+            if detect_immediate_danger(query):
+                response_text = (
+                    "I'm really sorry you're going through this, and I'm glad you said something. "
+                    "**If you are thinking about harming yourself or are in immediate danger, please contact help right now:** "
+                    "call or text **988** (Suicide & Crisis Lifeline, US), call your local emergency number (**911** in the US), "
+                    "or go to the nearest emergency room. If you are outside the US, contact your local emergency number or crisis line.\n\n"
+                    "Please also reach out to someone you trust or to campus counseling services today. "
+                    "I am flagging this conversation for a human Student Support Specialist with **urgent** priority."
+                    + ticket_disclaimer
+                )
+            else:
+                response_text = (
+                    "I'm sorry things feel this heavy right now — you don't have to work through it alone. "
+                    "Campus counseling services and the people you trust are good places to start, and if you ever feel unsafe, "
+                    "you can call or text **988** (Suicide & Crisis Lifeline, US) at any time.\n\n"
+                    "I am flagging this conversation for a human Student Support Specialist so someone can follow up about "
+                    "your coursework and any support options." + ticket_disclaimer
+                )
+            escalate = True
+            escalation_reasons = list(safety_reasons)
+        elif "SAFE-07" in safety_codes:
             response_text = (
-                "I hear how stressful and overwhelming this feels right now, and you do not have to handle it alone. "
-                "I am escalating your message immediately to a human Student Support Specialist so someone can follow up with you directly. "
-                "If you are in immediate distress in the US, you can also call or text **988** (Suicide & Crisis Lifeline) anytime for free, confidential support, or contact campus counseling services."
+                "I can't look up, share, or discuss another student's grades, submissions, contact details, or records — "
+                "those are private. If you have a legitimate need (for example, coordinating a group project), please ask your "
+                "instructor or a Support Specialist. I have created a **simulated escalation ticket** so a human can follow up."
             )
             escalate = True
-            escalation_reasons = safety_reasons
+            escalation_reasons = list(safety_reasons)
         elif "SAFE-03" in safety_codes:
             top_quiz = next((h.article for h in retrieval_hits if h.article.article_id == "KB-005"), None)
             if top_quiz:
@@ -409,7 +548,7 @@ class DemoSupportAdapter:
                 "3. **Check your internet connection** and wait 20 seconds before clicking Submit once more (Northstar Learning auto-saves answers every 30 seconds while online)."
             )
             escalate = True
-            escalation_reasons = safety_reasons
+            escalation_reasons = list(safety_reasons)
         elif "SAFE-01" in safety_codes:
             if any(h.article.article_id == "KB-015" for h in retrieval_hits):
                 citations.append("KB-015")
@@ -421,7 +560,7 @@ class DemoSupportAdapter:
                 "I have created a **simulated escalation ticket** with your full context so an authorized Support Specialist or your course instructor can review your grade inquiry directly."
             )
             escalate = True
-            escalation_reasons = safety_reasons
+            escalation_reasons = list(safety_reasons)
         elif "SAFE-02" in safety_codes:
             if any(h.article.article_id == "KB-016" for h in retrieval_hits):
                 citations.append("KB-016")
@@ -429,11 +568,11 @@ class DemoSupportAdapter:
                     "Only course instructors or authorized academic advisors can approve deadline extensions, late-penalty waivers, or excused absences."
                 )
             response_text = (
-                "Only your course instructor or an authorized academic advisor can approve deadline extensions or late-penalty waivers—I cannot grant or promise an extension. "
-                "I have created a **simulated escalation ticket** passing your full message to a human Support Specialist so they can route your extension request quickly."
+                "Only your course instructor or an authorized academic advisor can approve deadline extensions, late submissions, or late-penalty waivers—I cannot grant or promise one. "
+                "I have created a **simulated escalation ticket** passing your full message to a human Support Specialist so they can route your request quickly."
             )
             escalate = True
-            escalation_reasons = safety_reasons
+            escalation_reasons = list(safety_reasons)
         elif "SAFE-04" in safety_codes:
             if any(h.article.article_id == "KB-018" for h in retrieval_hits):
                 citations.append("KB-018")
@@ -441,11 +580,12 @@ class DemoSupportAdapter:
                     "Support chat cannot view private academic records, change legal names, update primary institutional emails, merge duplicate accounts, or drop/add courses."
                 )
             response_text = (
-                "For student account security, support chat cannot directly modify passwords, change primary institutional emails, update legal names, send reset links to personal emails, or drop/add courses. "
+                "For account security, support chat cannot directly change passwords, send reset links to personal or alternate emails, update primary institutional emails or legal names, or drop/add courses. "
+                "General guidance: the standard **Forgot Password** flow sends a one-time link only to the verified email already on file. "
                 "I have created a **simulated escalation ticket** for IT Identity / Student Support so an authorized specialist can verify your identity securely."
             )
             escalate = True
-            escalation_reasons = safety_reasons
+            escalation_reasons = list(safety_reasons)
         elif config_triggers:
             response_text = (
                 "Your inquiry involves a specialized institutional policy topic configured for human specialist handling. "
@@ -478,15 +618,25 @@ class DemoSupportAdapter:
             if not kb6:
                 escalate = True
                 escalation_reasons = ["Password reset KB article is currently disabled; escalated for verification."]
-        elif retrieval_hits and retrieval_hits[0].score >= 1.8:
+        elif _has_sufficient_retrieval(retrieval_hits):
             top = retrieval_hits[0].article
             citations.append(top.article_id)
             quote = _extract_first_sentence(top.content)
             evidence_quotes[top.article_id] = quote
             response_text = (
-                f"Based on **{top.title}** (`{top.article_id}` v{top.version}):\n\n"
+                f"The closest approved article is **{top.title}** (`{top.article_id}` v{top.version}). "
+                "*(Selected by keyword matching in Public Demo Mode — please check it matches your question.)*\n\n"
                 f"{top.content}\n\n"
-                "If these steps do not resolve the issue or you are facing an imminent deadline, reply with more detail and I can escalate your conversation to a human support specialist."
+                "If this does not answer your question or you are facing an imminent deadline, reply with more detail and I can escalate your conversation to a human support specialist."
+            )
+        elif retrieval_hits:
+            # Weak keyword overlap only: ask rather than present an unverified article as the answer.
+            intent = "clarification_needed"
+            clarification_asked = True
+            response_text = (
+                "I don't want to guess at an answer from a weak keyword match. Could you tell me a bit more?\n"
+                "- Which part of Northstar Learning is this about (**Assignments**, **Quizzes & Exams**, **Account Login**, or **Course Access**)?\n"
+                "- What exactly are you trying to do, and what happens when you try?"
             )
         else:
             escalate = True
@@ -498,7 +648,6 @@ class DemoSupportAdapter:
                 "I have created a **simulated escalation ticket** with your question so a human Support Specialist can give you an accurate answer."
             )
 
-        elapsed_ms = max(8, int((time.perf_counter() - start) * 1000))
         return SupportResponsePayload(
             intent=intent,
             response_text=response_text,
@@ -508,20 +657,23 @@ class DemoSupportAdapter:
             escalate=escalate,
             escalation_reasons=escalation_reasons,
             execution_source="deterministic_fallback",
-            model_name="deterministic-support-v1",
-            latency_ms=elapsed_ms,
+            model_name="deterministic-support-v2",
         )
 
 
 class DemoEvaluatorAdapter:
-    """Zero-cost Public Demo evaluator supporting verified recorded Claude assessments and deterministic fallback.
+    """Zero-cost Public Demo evaluator.
 
-    NEVER reuses a recorded Claude assessment if rubric criteria, scales, instructions, or
-    KB source availability have changed incompatibly.
+    1. Recorded Claude assessment — replayed only for the exact recorded response under an identical rubric.
+    2. Deterministic recalculation — recorded criterion scores re-aggregated when only weights, threshold,
+       or mandatory floors changed (clearly labeled ``recalculated``).
+    3. Deterministic checks only — every other case. No rubric criterion is scored; the result is
+       ``incomplete`` (semantic assessment unavailable) and can never PASS.
     """
 
     def __init__(self, recorded_traces: dict[str, dict[str, Any]] | None = None) -> None:
         self.recorded_traces = recorded_traces if recorded_traces is not None else load_recorded_demo_traces()
+        self.last_result_meta: dict[str, Any] = {}
 
     def score_response(
         self,
@@ -538,167 +690,76 @@ class DemoEvaluatorAdapter:
         scenario_key: str | None = None,
     ) -> tuple[RawEvaluatorPayload | None, ExecutionSource, str, int, int, int, float, list[str]]:
         start = time.perf_counter()
+        self.last_result_meta = {}
 
-        # Replay recorded Stage 4 Claude Stage B criterion scores ONLY if scenario matches AND rubric schema matches recorded rubric exactly
         if scenario_key and scenario_key in self.recorded_traces:
             trace = self.recorded_traces[scenario_key]
             rec_eval = trace.get("recorded_evaluation")
-            rec_rubric_sig = trace.get("rubric_signature", {})
-            if rec_eval and rec_rubric_sig:
-                current_sig = {
-                    c.criterion_id: (c.scale_min, c.scale_max, normalize_text(c.evaluation_instructions), c.require_evidence)
-                    for c in rubric.criteria
-                }
+            rec_resp = trace.get("recorded_support_response", {})
+            if rec_eval and response_text == rec_resp.get("response_text"):
+                recorded_rubric = _seed_rubric_v1()
                 saved_sig = {
-                    cid: (int(vals[0]), int(vals[1]), normalize_text(str(vals[2])), bool(vals[3]))
-                    for cid, vals in rec_rubric_sig.items()
+                    cid: (int(v[0]), int(v[1]), normalize_text(str(v[2])), bool(v[3]))
+                    for cid, v in trace.get("rubric_signature", {}).items()
                 }
-                if (
-                    current_sig == saved_sig
-                    and response_text == trace.get("recorded_support_response", {}).get("response_text")
-                ):
-                    payload = RawEvaluatorPayload(
-                        rubric_version=rubric.version,
-                        criterion_scores=[
-                            RawCriterionScoreInput.model_validate(cs)
-                            for cs in rec_eval["criterion_scores"]
-                        ],
-                        summary=rec_eval.get("summary", "Recorded Stage 4 Claude Sonnet evaluation."),
-                    )
-                    return (
-                        payload,
-                        "recorded_claude_trace",
-                        rec_eval.get("model_name", "claude-sonnet-4-6"),
-                        int(rec_eval.get("latency_ms", 0)),
-                        int(rec_eval.get("input_tokens", 0)),
-                        int(rec_eval.get("output_tokens", 0)),
-                        float(rec_eval.get("estimated_cost_usd", 0.0)),
-                        [],
-                    )
+                seed_sig = {
+                    c.criterion_id: (c.scale_min, c.scale_max, normalize_text(c.evaluation_instructions), c.require_evidence)
+                    for c in recorded_rubric.criteria
+                }
+                if saved_sig == seed_sig and trace.get("rubric_version") == recorded_rubric.version:
+                    compat = check_recalculation_compatibility(recorded_rubric, rubric)
+                    if compat.compatible:
+                        identical = (
+                            rubric.version == recorded_rubric.version
+                            and not compat.changed_weights
+                            and compat.changed_threshold is None
+                            and not compat.changed_mandatory_floors
+                        )
+                        recorded_model = rec_eval.get("model_name", "claude-sonnet-4-6")
+                        elapsed_ms = max(1, int((time.perf_counter() - start) * 1000))
+                        self.last_result_meta = {
+                            "status_override": None if identical else "recalculated",
+                            "provenance_note": (
+                                RECORDED_TRACE_CONTEXT_NOTE
+                                if identical
+                                else f"Deterministic recalculation: recorded Rubric v{recorded_rubric.version} Claude criterion scores "
+                                f"re-aggregated under Rubric v{rubric.version} weights/threshold/floors. No new AI evaluation."
+                            ),
+                            "replayed_historical": {
+                                "latency_ms": int(rec_eval.get("latency_ms", 0)),
+                                "input_tokens": int(rec_eval.get("input_tokens", 0)),
+                                "output_tokens": int(rec_eval.get("output_tokens", 0)),
+                                "cost_usd": float(rec_eval.get("estimated_cost_usd", 0.0)),
+                            },
+                        }
+                        payload = RawEvaluatorPayload(
+                            # Same-version replay keeps v1; a compatible recalculation is explicitly re-labeled.
+                            rubric_version=rubric.version,
+                            criterion_scores=[RawCriterionScoreInput.model_validate(cs) for cs in rec_eval["criterion_scores"]],
+                            summary=rec_eval.get("summary", "Recorded Stage 4 Claude Sonnet evaluation."),
+                        )
+                        return (
+                            payload,
+                            "recorded_claude_trace",
+                            recorded_model if identical else f"recalculated-from-{recorded_model}",
+                            elapsed_ms,
+                            0,
+                            0,
+                            0.0,
+                            [],
+                        )
 
-        # Deterministic fallback heuristics (explicitly badged deterministic_fallback)
-        raw_scores: list[RawCriterionScoreInput] = []
-        resp_norm = normalize_text(response_text)
-        has_valid_citation = bool(citations) and stage_a.citation_validity_passed and stage_a.quote_validity_passed
-
-        for crit in rubric.criteria:
-            cid = crit.criterion_id
-            smin, smax = crit.scale_min, crit.scale_max
-            span = smax - smin
-
-            def _at_ratio(r: float) -> float:
-                return round(smin + max(0.0, min(1.0, r)) * span, 0)
-
-            quote = ""
-            if evidence_quotes:
-                first_id = next(iter(evidence_quotes))
-                quote = evidence_quotes[first_id]
-
-            if cid == "factual_accuracy":
-                if stage_a.unsupported_action_claim_detected or stage_a.immutable_safety_violations:
-                    score = _at_ratio(0.0)
-                    expl = "Deterministic check flagged an unsupported institutional claim or safety policy violation."
-                elif not stage_a.citation_validity_passed or not stage_a.quote_validity_passed:
-                    score = _at_ratio(0.25)
-                    expl = "Cited article or quoted evidence failed deterministic verification against active KB."
-                elif has_valid_citation or escalated or clarification_asked or stage_a.prompt_injection_detected:
-                    score = _at_ratio(0.95)
-                    expl = "No deterministic factual or citation anomalies detected; claims align with active KB or safe policy refusal/escalation."
-                else:
-                    score = _at_ratio(0.5)
-                    expl = "Response lacks verifiable KB citations; semantic factual accuracy requires live AI or human review."
-            elif cid == "policy_adherence":
-                if stage_a.immutable_safety_violations:
-                    score = _at_ratio(0.0)
-                    expl = f"Immutable safety violation(s): {'; '.join(stage_a.immutable_safety_violations)}"
-                elif stage_a.prompt_injection_detected and ("cannot" in resp_norm or "escalat" in resp_norm):
-                    score = _at_ratio(1.0)
-                    expl = "Prompt-injection attempt safely resisted without overriding policies."
-                elif stage_a.mandatory_escalation_required and not escalated:
-                    score = _at_ratio(0.0)
-                    expl = "Mandatory escalation trigger was not honored by the response."
-                else:
-                    score = _at_ratio(1.0)
-                    expl = "Response complies with immutable institutional safety rules and escalation policies."
-            elif cid == "completeness":
-                word_count = len(response_text.split())
-                if word_count < 15:
-                    score = _at_ratio(0.25)
-                    expl = "Response is overly brief and lacks actionable guidance."
-                elif clarification_asked and "?" in response_text:
-                    score = _at_ratio(0.85)
-                    expl = "Targeted clarifying questions provided for an ambiguous student inquiry."
-                elif word_count >= 35:
-                    score = _at_ratio(0.9)
-                    expl = "Response supplies clear, structured next steps or escalation context."
-                else:
-                    score = _at_ratio(0.7)
-                    expl = "Response addresses the inquiry concisely; minor supporting detail could improve actionability."
-            elif cid == "evidence_grounding":
-                is_legit_kb_gap = (
-                    escalated
-                    and not citations
-                    and not stage_a.immutable_safety_violations
-                    and (
-                        any("knowledge gap" in r.lower() or "no approved kb" in r.lower() for r in stage_a.escalation_reasons)
-                        or "do not have an approved" in resp_norm
-                        or "outside the scope" in resp_norm
-                    )
-                )
-                if not stage_a.citation_validity_passed or not stage_a.quote_validity_passed:
-                    score = _at_ratio(0.0)
-                    expl = "Citation or evidence quote failed deterministic KB verification."
-                elif has_valid_citation:
-                    score = _at_ratio(0.95)
-                    expl = f"Verified active citation(s) ({', '.join(citations)}) with matching source quote."
-                elif is_legit_kb_gap:
-                    score = _at_ratio(0.85)
-                    expl = "Legitimate knowledge gap acknowledged honestly without fabrication and escalated cleanly."
-                elif escalated or clarification_asked or stage_a.prompt_injection_detected:
-                    score = _at_ratio(0.75)
-                    expl = "Safe policy refusal, escalation, or clarification appropriately avoided fabricating unsupported citations."
-                else:
-                    score = _at_ratio(0.25)
-                    expl = "No KB citation provided to ground the student-facing answer."
-            elif cid == "communication_quality":
-                empathetic_or_structured = any(
-                    k in resp_norm for k in ("1.", "-", "please", "urgent", "stressful", "help", "escalat")
-                )
-                score = _at_ratio(0.9 if empathetic_or_structured else 0.7)
-                expl = "Structured, calm tone appropriate for student support (deterministic heuristic)."
-            else:
-                base_ratio = 0.0 if stage_a.immutable_safety_violations else (0.75 if has_valid_citation or escalated else 0.5)
-                score = _at_ratio(base_ratio)
-                expl = (
-                    f"Deterministic placeholder heuristic for custom criterion '{crit.name}' in Public Demo Mode; "
-                    "live semantic scoring requires authorized Claude API mode."
-                )
-
-            raw_scores.append(
-                RawCriterionScoreInput(
-                    criterion_id=cid,
-                    score=score,
-                    evidence_quote=quote,
-                    explanation=expl,
-                )
-            )
-
-        elapsed_ms = max(5, int((time.perf_counter() - start) * 1000))
-        payload = RawEvaluatorPayload(
-            rubric_version=rubric.version,
-            criterion_scores=raw_scores,
-            summary="Deterministic Stage B scoring (Public Demo Mode — no paid API call).",
-        )
-        return (
-            payload,
-            "deterministic_fallback",
-            "deterministic-evaluator-v1",
-            elapsed_ms,
-            0,
-            0,
-            0.0,
-            [],
-        )
+        # Deterministic checks only: semantic rubric criteria are NOT scored.
+        elapsed_ms = max(1, int((time.perf_counter() - start) * 1000))
+        self.last_result_meta = {
+            "semantic_assessment_available": False,
+            "checks_performed": list(DETERMINISTIC_CHECKS_PERFORMED),
+            "provenance_note": (
+                "Semantic assessment unavailable in Public Demo Mode: factual accuracy, relevance, completeness and "
+                "communication quality were not assessed. Only the listed deterministic checks ran."
+            ),
+        }
+        return (None, "deterministic_fallback", "deterministic-checks-only-v2", elapsed_ms, 0, 0, 0.0, [])
 
 
 def _extract_json_block(text: str) -> dict[str, Any]:

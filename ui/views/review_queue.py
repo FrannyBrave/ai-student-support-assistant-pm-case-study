@@ -31,7 +31,7 @@ def render_review_queue(store: SessionStore) -> None:
     with f1:
         queue_filter = st.selectbox(
             "Queue Filter",
-            options=["Needs Review", "All Escalated", "Failed Rubric", "Reviewed", "All Interactions"],
+            options=["Needs Review", "All Escalated", "Failed Rubric", "Semantic Assessment Unavailable", "Reviewed", "All Interactions"],
             index=0,
         )
     with f2:
@@ -61,7 +61,9 @@ def render_review_queue(store: SessionStore) -> None:
             continue
         if queue_filter == "All Escalated" and not inter.escalated:
             continue
-        if queue_filter == "Failed Rubric" and (ev is None or ev.passed):
+        if queue_filter == "Failed Rubric" and (ev is None or ev.passed or ev.evaluation_status == "incomplete"):
+            continue
+        if queue_filter == "Semantic Assessment Unavailable" and (ev is None or ev.evaluation_status != "incomplete"):
             continue
         if queue_filter == "Reviewed" and not revs:
             continue
@@ -83,10 +85,20 @@ def render_review_queue(store: SessionStore) -> None:
         for inter in filtered:
             ev = primary_evals.get(inter.interaction_id)
             revs = reviews_by_inter.get(inter.interaction_id, [])
-            score_tag = (
-                f"{ev.overall_score:.0f}%" if (ev and ev.overall_score is not None) else "INV"
-            )
-            state_tag = "REVIEWED" if revs else ("NEEDS REVIEW" if needs_human_review(inter, ev, revs) else "PASS")
+            if ev and ev.evaluation_status == "incomplete":
+                score_tag = "not scored"
+            elif ev and ev.overall_score is not None:
+                score_tag = f"{ev.overall_score:.0f}%"
+            else:
+                score_tag = "INV"
+            if revs:
+                state_tag = "REVIEWED"
+            elif needs_human_review(inter, ev, revs):
+                state_tag = "NEEDS REVIEW"
+            elif ev and ev.evaluation_status == "incomplete":
+                state_tag = "CHECKS ONLY"
+            else:
+                state_tag = "PASS"
             tier_tag = "SESSION" if inter.data_source_tier == "recorded_session" else "SEEDED"
             lbl = f"[{state_tag} · {tier_tag}] {inter.interaction_id} ({score_tag}) — {inter.student_query[:48]}"
             labels.append(lbl)

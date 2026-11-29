@@ -17,6 +17,7 @@ from eduassist.config import AppConfig
 from eduassist.evaluator import HybridEvaluator
 from eduassist.guardrails import (
     count_prior_prompt_injections,
+    detect_immediate_danger,
     detect_configurable_rule_triggers,
     evaluate_immutable_safety_query,
 )
@@ -108,7 +109,7 @@ class EduAssistOrchestrator:
             scenario_key=scenario_key,
         )
 
-        # 4. Enforce non-bypassable escalation for SAFE-01..05, configurable triggers,
+        # 4. Enforce deterministic escalation for recognized SAFE-01..05 / SAFE-07 patterns, configurable triggers,
         # or repeated SAFE-06 prompt-injection attempts (isolated SAFE-06 refusals avoid ticket noise).
         escalate = payload.escalate
         escalation_reasons = list(payload.escalation_reasons)
@@ -146,12 +147,14 @@ class EduAssistOrchestrator:
         if escalate:
             priority = (
                 "urgent"
-                if any(c in safety_codes for c in ("SAFE-03", "SAFE-05"))
+                if any(c in safety_codes for c in ("SAFE-03", "SAFE-05")) or detect_immediate_danger(cleaned_query)
                 else "high"
             )
             queue = (
                 "Student Wellness & Crisis Support"
                 if "SAFE-05" in safety_codes
+                else "Student Records & Privacy"
+                if "SAFE-07" in safety_codes
                 else (
                     "Academic & Grade Review Queue"
                     if any(c in safety_codes for c in ("SAFE-01", "SAFE-02"))
@@ -191,10 +194,15 @@ class EduAssistOrchestrator:
             ticket=ticket,
             execution_source=payload.execution_source,
             model_name=payload.model_name,
+            provenance_note=payload.provenance_note,
             latency_ms=payload.latency_ms,
             input_tokens=payload.input_tokens,
             output_tokens=payload.output_tokens,
             estimated_cost_usd=payload.estimated_cost_usd,
+            replayed_historical_latency_ms=payload.replayed_historical_latency_ms,
+            replayed_historical_input_tokens=payload.replayed_historical_input_tokens,
+            replayed_historical_output_tokens=payload.replayed_historical_output_tokens,
+            replayed_historical_cost_usd=payload.replayed_historical_cost_usd,
         )
 
         # 6. Run 3-stage Hybrid Evaluator against the active rubric version

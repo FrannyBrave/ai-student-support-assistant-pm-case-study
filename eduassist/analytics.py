@@ -46,8 +46,10 @@ class OperationalAnalyticsReport:
     data_source_tier: DataSourceTier
     inquiry_volume: int
     intent_distribution: dict[str, int]
-    pass_rate: RateMetric
+    pass_rate: RateMetric  # denominator = evaluations with a rubric verdict (excludes semantic-unassessed)
     invalid_evaluation_count: int
+    unassessed_evaluation_count: int  # deterministic checks only; no rubric verdict
+    unassessed_deterministic_failure_count: int
     mean_quality_score: float | None
     quality_scores: list[float]
     escalation_rate: RateMetric
@@ -59,10 +61,13 @@ class OperationalAnalyticsReport:
     policy_violation_rate: RateMetric
     unsupported_response_rate: RateMetric
     rubric_version_breakdown: list[dict[str, Any]]
-    mean_latency_ms: float | None
-    total_input_tokens: int
+    mean_latency_ms: float | None  # current-session processing time only
+    total_input_tokens: int  # current-session API tokens only
     total_output_tokens: int
-    total_estimated_cost_usd: float
+    total_estimated_cost_usd: float  # newly incurred (calculated) API spend in this tier
+    replayed_interaction_count: int
+    replayed_historical_cost_usd: float  # recorded Stage 4 cost of replayed traces (NOT incurred now)
+    replayed_historical_mean_latency_ms: float | None
     opportunities_count: int
 
 
@@ -119,19 +124,34 @@ PROPOSED_INSTITUTIONAL_KPIS: tuple[dict[str, str], ...] = (
 )
 
 
+def is_semantic_unassessed(evaluation: EvaluationResult | None) -> bool:
+    return evaluation is not None and evaluation.evaluation_status == "incomplete"
+
+
+def has_rubric_verdict(evaluation: EvaluationResult | None) -> bool:
+    """True for evaluations that produced (or fail-closed) a rubric verdict: valid, recalculated, or invalid."""
+    return evaluation is not None and evaluation.evaluation_status != "incomplete"
+
+
 def needs_human_review(
     interaction: SupportInteraction,
     primary_eval: EvaluationResult | None,
     reviews_for_interaction: list[HumanReviewRecord],
 ) -> bool:
-    """Return True when an interaction is escalated or failed evaluation and has not been reviewed."""
+    """True when an unreviewed interaction is escalated, failed its rubric, or failed deterministic checks.
+
+    A semantic-unassessed result (Public Demo deterministic checks only) is not treated as a quality
+    failure by itself; it enters the backlog only if a deterministic check failed or escalation is needed.
+    """
     if reviews_for_interaction:
         return False
     if interaction.escalated:
         return True
-    if primary_eval is not None and (not primary_eval.passed or primary_eval.escalation_recommended):
-        return True
-    return False
+    if primary_eval is None:
+        return False
+    if is_semantic_unassessed(primary_eval):
+        return bool(primary_eval.mandatory_failures) or primary_eval.escalation_recommended
+    return (not primary_eval.passed) or primary_eval.escalation_recommended
 
 
 def compute_operational_analytics(
@@ -158,10 +178,12 @@ def compute_operational_analytics(
     inquiry_volume = len(interactions)
     intent_dist = dict(Counter(i.intent for i in interactions))
 
-    valid_evals = [e for e in evals if e.evaluation_status != "invalid" and e.overall_score is not None]
+    verdict_evals = [e for e in evals if has_rubric_verdict(e)]
+    unassessed = [e for e in evals if is_semantic_unassessed(e)]
+    valid_evals = [e for e in verdict_evals if e.evaluation_status != "invalid" and e.overall_score is not None]
     invalid_eval_count = sum(1 for e in evals if e.evaluation_status == "invalid")
-    passed_count = sum(1 for e in evals if e.passed)
-    pass_rate = RateMetric(numerator=passed_count, denominator=len(evals))
+    passed_count = sum(1 for e in verdict_evals if e.passed)
+    pass_rate = RateMetric(numerator=passed_count, denominator=len(verdict_evals))
 
     scores = [float(e.overall_score) for e in valid_evals if e.overall_score is not None]
     mean_score = round(sum(scores) / len(scores), 1) if scores else None
@@ -198,7 +220,7 @@ def compute_operational_analytics(
 
     # Rubric version breakdown
     by_rubric: dict[int, list[EvaluationResult]] = defaultdict(list)
-    for e in evals:
+    for e in verdict_evals:
         by_rubric[e.rubric_version].append(e)
     rubric_breakdown: list[dict[str, Any]] = []
     for ver in sorted(by_rubric.keys()):
@@ -220,6 +242,19 @@ def compute_operational_analytics(
     ]
     mean_latency = round(sum(latencies) / len(latencies), 1) if latencies else None
 
+    replayed = [i for i in interactions if i.execution_source == "recorded_claude_trace"]
+    replay_hist_cost = round(
+        sum(i.replayed_historical_cost_usd for i in interactions)
+        + sum(e.replayed_historical_cost_usd for e in evals),
+        6,
+    )
+    replay_latencies = [
+        i.replayed_historical_latency_ms
+        + (eval_by_interaction[i.interaction_id].replayed_historical_latency_ms if i.interaction_id in eval_by_interaction else 0)
+        for i in replayed
+    ]
+    replay_mean_latency = round(sum(replay_latencies) / len(replay_latencies), 1) if replay_latencies else None
+
     total_in_tok = sum(i.input_tokens for i in interactions) + sum(e.input_tokens for e in evals)
     total_out_tok = sum(i.output_tokens for i in interactions) + sum(e.output_tokens for e in evals)
     total_cost = round(
@@ -233,6 +268,8 @@ def compute_operational_analytics(
         intent_distribution=intent_dist,
         pass_rate=pass_rate,
         invalid_evaluation_count=invalid_eval_count,
+        unassessed_evaluation_count=len(unassessed),
+        unassessed_deterministic_failure_count=sum(1 for e in unassessed if e.mandatory_failures),
         mean_quality_score=mean_score,
         quality_scores=scores,
         escalation_rate=escalation_rate,
@@ -248,6 +285,9 @@ def compute_operational_analytics(
         total_input_tokens=total_in_tok,
         total_output_tokens=total_out_tok,
         total_estimated_cost_usd=total_cost,
+        replayed_interaction_count=len(replayed),
+        replayed_historical_cost_usd=replay_hist_cost,
+        replayed_historical_mean_latency_ms=replay_mean_latency,
         opportunities_count=len(store.list_opportunities()),
     )
 
@@ -284,7 +324,9 @@ def compute_product_intelligence(
         ]
         esc_cnt = sum(1 for i in items if i.escalated)
         fail_cnt = sum(
-            1 for i in items if i.interaction_id in eval_map and not eval_map[i.interaction_id].passed
+            1
+            for i in items
+            if has_rubric_verdict(eval_map.get(i.interaction_id)) and not eval_map[i.interaction_id].passed
         )
         corrected_cnt = sum(
             1
@@ -358,41 +400,58 @@ def compute_product_intelligence(
         "Prompt-Injection Attempts (SAFE-06)": sum(
             1 for i in interactions if i.intent == "prompt_injection"
         ),
+        "Other Students' Records Requests (SAFE-07)": sum(
+            1 for i in interactions if i.intent == "private_records_restricted"
+        ),
     }
 
-    # 6. Auto-synthesized actionable friction clusters for one-click PM promotion
+    # 6. Template-driven friction clusters. Problem statements are assembled ONLY from facts observed
+    # in this tier (counts, escalation reasons, review decisions); they never assert unobserved events.
     clusters: list[FrictionCluster] = []
+
+    def _corrections(ids: list[str]) -> int:
+        return sum(1 for iid in ids if any(r.response_disposition == "corrected" for r in reviews_map[iid]))
+
     quiz_esc = [i for i in interactions if i.intent == "quiz_technical" and i.escalated]
     if quiz_esc:
+        ids = [i.interaction_id for i in quiz_esc]
+        safe03 = sum(1 for i in quiz_esc if any("quiz/exam submission verification" in r.lower() for r in i.escalation_reasons))
+        statement = (
+            f"{len(quiz_esc)} quiz/exam inquir{'y was' if len(quiz_esc) == 1 else 'ies were'} escalated in this data tier"
+            + (f", {safe03} because the student needed submission status the assistant cannot verify (SAFE-03)" if safe03 else "")
+            + ". Students have no self-service way to confirm whether an attempt reached the server."
+        )
+        n_corr = _corrections(ids)
+        if n_corr:
+            statement += f" Reviewers corrected {n_corr} of these responses."
         clusters.append(
             FrictionCluster(
                 cluster_type="Product Usability / Reliability",
                 title="Live Read-Only Quiz Submission Status Verification",
                 category="Quizzes & Exams",
                 observed_frequency=len(quiz_esc),
-                interaction_ids=[i.interaction_id for i in quiz_esc],
+                interaction_ids=ids,
                 example_queries=[i.student_query for i in quiz_esc[:3]],
-                suggested_problem_statement=(
-                    "Students face frozen quiz Submit buttons near exam deadlines and have no self-service "
-                    "confirmation of whether auto-saved answers reached the server."
-                ),
+                suggested_problem_statement=statement,
                 suggested_metric="Reduction in exam-week frozen-quiz escalations per 1,000 submissions",
             )
         )
 
     if kb_gaps:
+        ids = [g["interaction_id"] for g in kb_gaps]
+        statement = (
+            f"{len(kb_gaps)} inquir{'y' if len(kb_gaps) == 1 else 'ies'} in this data tier had no matching approved KB article "
+            "and were routed to a human. Example: \"" + kb_gaps[0]["student_query"][:120] + "\""
+        )
         clusters.append(
             FrictionCluster(
                 cluster_type="Knowledge Base Gap",
-                title="Close Uncovered Technical & Proctoring Documentation Gaps",
-                category="Technical Support",
+                title="Close Uncovered Knowledge-Base Gaps",
+                category="Knowledge Base",
                 observed_frequency=len(kb_gaps),
-                interaction_ids=[g["interaction_id"] for g in kb_gaps],
+                interaction_ids=ids,
                 example_queries=[g["student_query"] for g in kb_gaps[:3]],
-                suggested_problem_statement=(
-                    "Students ask recurring technical setup questions (e.g., proctoring extensions, specialized course tools) "
-                    "missing from approved Northstar Learning KB articles, forcing avoidable human escalations."
-                ),
+                suggested_problem_statement=statement,
                 suggested_metric="Decrease in unsupported knowledge-gap escalation rate",
             )
         )
@@ -400,25 +459,42 @@ def compute_product_intelligence(
     poor_quality_iters = [
         i
         for i in interactions
-        if i.interaction_id in eval_map
+        if has_rubric_verdict(eval_map.get(i.interaction_id))
         and (
             not eval_map[i.interaction_id].passed
             or (eval_map[i.interaction_id].overall_score or 100) < 80
         )
     ]
     if poor_quality_iters:
+        ids = [i.interaction_id for i in poor_quality_iters]
+        failed = sum(1 for i in poor_quality_iters if not eval_map[i.interaction_id].passed)
+        invalid = sum(1 for i in poor_quality_iters if eval_map[i.interaction_id].evaluation_status == "invalid")
+        n_corr = _corrections(ids)
+        weak: Counter[str] = Counter()
+        for i in poor_quality_iters:
+            for cs in eval_map[i.interaction_id].criterion_scores:
+                if cs.normalized_score < 60:
+                    weak[cs.criterion_name] += 1
+        parts = [
+            f"{len(poor_quality_iters)} response(s) in this data tier failed the rubric or scored below 80"
+            f" ({failed} failed"
+            + (f", {invalid} with invalid evaluator output" if invalid else "")
+            + ")."
+        ]
+        if weak:
+            parts.append("Most frequent low-scoring criteria: " + ", ".join(f"{k} ({v})" for k, v in weak.most_common(3)) + ".")
+        parts.append(
+            f"Reviewers corrected {n_corr} of them." if n_corr else "No reviewer corrections have been recorded for them yet."
+        )
         clusters.append(
             FrictionCluster(
                 cluster_type="AI Response Quality Gap",
-                title="Improve Completeness & Grounding on Low-Scoring Support Topics",
+                title="Improve Quality on Low-Scoring Support Topics",
                 category="Support Quality",
                 observed_frequency=len(poor_quality_iters),
-                interaction_ids=[i.interaction_id for i in poor_quality_iters],
+                interaction_ids=ids,
                 example_queries=[i.student_query for i in poor_quality_iters[:3]],
-                suggested_problem_statement=(
-                    "Specific support responses scored below quality threshold due to incomplete troubleshooting steps "
-                    "or unsupported claims, requiring manual reviewer correction."
-                ),
+                suggested_problem_statement=" ".join(parts),
                 suggested_metric="Increase in first-pass rubric pass rate and reduction in reviewer correction rate",
             )
         )

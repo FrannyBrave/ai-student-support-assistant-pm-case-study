@@ -88,6 +88,9 @@ class HybridEvaluator:
             scenario_key=scenario_key,
         )
 
+        # Adapters may describe what was (and was not) assessed; live Claude adapters provide no metadata.
+        meta = dict(getattr(self.adapter, "last_result_meta", None) or {})
+
         # Stage C — Deterministic aggregation & fail-closed overrides
         return aggregate_evaluation_stage_c(
             interaction_id=interaction_id,
@@ -103,4 +106,9 @@ class HybridEvaluator:
             estimated_cost_usd=cost_usd,
             is_primary=is_primary,
             upstream_errors=upstream_errors,
+            evaluation_status_override=meta.get("status_override"),
+            semantic_assessment_available=bool(meta.get("semantic_assessment_available", True)),
+            checks_performed=meta.get("checks_performed"),
+            provenance_note=meta.get("provenance_note", ""),
+            replayed_historical=meta.get("replayed_historical"),
         )

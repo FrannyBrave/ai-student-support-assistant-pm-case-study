@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -91,7 +93,57 @@ CREATE TABLE IF NOT EXISTS product_opportunities (
     updated_at TEXT NOT NULL,
     opportunity_json TEXT NOT NULL
 );
+
+-- Database-level append-only protection for historical records (defense in depth; anyone with
+-- direct file access can still drop these triggers, so this is not tamper-proofing).
+CREATE TRIGGER IF NOT EXISTS rubric_versions_no_content_update
+BEFORE UPDATE ON rubric_versions
+WHEN NEW.rubric_id IS NOT OLD.rubric_id OR NEW.version IS NOT OLD.version OR NEW.name IS NOT OLD.name
+  OR NEW.passing_threshold IS NOT OLD.passing_threshold OR NEW.change_note IS NOT OLD.change_note
+  OR NEW.rubric_json IS NOT OLD.rubric_json OR NEW.created_at IS NOT OLD.created_at
+BEGIN SELECT RAISE(ABORT, 'Historical rubric versions are immutable (only is_active may change).'); END;
+
+CREATE TRIGGER IF NOT EXISTS rubric_versions_no_delete
+BEFORE DELETE ON rubric_versions
+BEGIN SELECT RAISE(ABORT, 'Historical rubric versions cannot be deleted.'); END;
+
+CREATE TRIGGER IF NOT EXISTS interactions_no_update BEFORE UPDATE ON interactions
+BEGIN SELECT RAISE(ABORT, 'Interaction records are append-only.'); END;
+CREATE TRIGGER IF NOT EXISTS interactions_no_delete BEFORE DELETE ON interactions
+BEGIN SELECT RAISE(ABORT, 'Interaction records are append-only.'); END;
+
+CREATE TRIGGER IF NOT EXISTS evaluations_no_update BEFORE UPDATE ON evaluations
+BEGIN SELECT RAISE(ABORT, 'Evaluation records are append-only.'); END;
+CREATE TRIGGER IF NOT EXISTS evaluations_no_delete BEFORE DELETE ON evaluations
+BEGIN SELECT RAISE(ABORT, 'Evaluation records are append-only.'); END;
+
+CREATE TRIGGER IF NOT EXISTS human_reviews_no_update BEFORE UPDATE ON human_reviews
+BEGIN SELECT RAISE(ABORT, 'Human review decisions are append-only.'); END;
+CREATE TRIGGER IF NOT EXISTS human_reviews_no_delete BEFORE DELETE ON human_reviews
+BEGIN SELECT RAISE(ABORT, 'Human review decisions are append-only.'); END;
 """
+
+# Abandoned per-visitor databases older than this (by last-activity mtime) are swept on new session creation.
+SESSION_DB_MAX_IDLE_SECONDS = 24 * 60 * 60
+
+
+def sweep_idle_session_databases(root: Path, *, max_idle_seconds: int, keep: Path | None = None) -> int:
+    """Delete eduassist_*.sqlite3 files (and SQLite sidecars) idle longer than max_idle_seconds. Best effort."""
+    removed = 0
+    cutoff = time.time() - max(60, int(max_idle_seconds))
+    for db in root.glob("eduassist_*.sqlite3"):
+        if keep is not None and db.resolve() == keep.resolve():
+            continue
+        try:
+            if db.stat().st_mtime >= cutoff:
+                continue
+            for path in (db, Path(f"{db}-journal"), Path(f"{db}-wal"), Path(f"{db}-shm")):
+                if path.exists():
+                    path.unlink()
+            removed += 1
+        except OSError:
+            continue
+    return removed
 
 
 def load_demo_scenarios() -> dict[str, dict[str, Any]]:
@@ -110,12 +162,29 @@ class SessionStore:
             self.seed_defaults()
 
     @classmethod
-    def create_isolated_session(cls, session_id: str, base_dir: Path | None = None) -> "SessionStore":
-        """Provision a dedicated SQLite DB isolated to one browser/test session."""
+    def create_isolated_session(
+        cls,
+        session_id: str,
+        base_dir: Path | None = None,
+        max_idle_seconds: int = SESSION_DB_MAX_IDLE_SECONDS,
+    ) -> "SessionStore":
+        """Provision (or reopen) a dedicated SQLite DB isolated to one browser/test session.
+
+        Opening a session refreshes its file mtime (last-activity marker); databases idle for longer
+        than ``max_idle_seconds`` are swept. Active sessions are touched on every rerun, so they are
+        never swept while in use.
+        """
         root = base_dir or (Path(tempfile.gettempdir()) / "eduassist_sessions")
         root.mkdir(parents=True, exist_ok=True)
         safe_id = "".join(ch for ch in session_id if ch.isalnum() or ch in ("-", "_"))[:48] or "session"
-        return cls(root / f"eduassist_{safe_id}.sqlite3", seed_on_empty=True)
+        db_path = root / f"eduassist_{safe_id}.sqlite3"
+        store = cls(db_path, seed_on_empty=True)
+        try:
+            os.utime(db_path, None)
+        except OSError:
+            pass
+        sweep_idle_session_databases(root, max_idle_seconds=max_idle_seconds, keep=db_path)
+        return store
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, check_same_thread=False)
@@ -329,6 +398,14 @@ class SessionStore:
                 ),
             )
         return article
+
+    def create_kb_article(self, article: KBArticle) -> KBArticle:
+        """Create a NEW article. Refuses existing IDs (edits must go through the versioned edit workflow)."""
+        if self.get_kb_article(article.article_id) is not None:
+            raise ValueError(
+                f"Knowledge article '{article.article_id}' already exists. Use the edit form to create a new version."
+            )
+        return self.upsert_kb_article(article.model_copy(update={"version": 1}), bump_version=False)
 
     def set_kb_article_enabled(self, article_id: str, enabled: bool) -> KBArticle:
         existing = self.get_kb_article(article_id)

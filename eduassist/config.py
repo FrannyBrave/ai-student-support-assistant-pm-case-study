@@ -42,6 +42,21 @@ def _parse_bool(value: str | None) -> bool:
     return (value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+_LOCK_OFF_VALUES = frozenset({"0", "false", "no", "off"})
+
+
+def _parse_lock(value: str | None) -> tuple[bool, str | None]:
+    """Fail-closed lock parsing: any non-empty value other than an explicit 'off' value LOCKS the deployment."""
+    raw = (value or "").strip().lower()
+    if not raw:
+        return False, None
+    if raw in _LOCK_OFF_VALUES:
+        return False, None
+    if raw in {"1", "true", "yes", "on"}:
+        return True, None
+    return True, f"Unrecognized EDUASSIST_PUBLIC_DEMO_LOCK value '{value}'; treated as LOCKED (fail-closed)."
+
+
 def _parse_int(value: str | None, default: int, minimum: int, maximum: int) -> tuple[int, str | None]:
     if value is None or not value.strip():
         return default, None
@@ -166,9 +181,14 @@ def load_config(
     source_env = {**secrets_map, **env_map}
 
     warnings: list[str] = []
+    env_lock, env_lock_warning = _parse_lock(env_map.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
+    secrets_lock, secrets_lock_warning = _parse_lock(secrets_map.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
+    for w in (env_lock_warning, secrets_lock_warning):
+        if w:
+            warnings.append(w)
     public_locked = (
-        _parse_bool(env_map.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
-        or _parse_bool(secrets_map.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
+        env_lock
+        or secrets_lock
         or bool((source_env.get("STREAMLIT_SHARING_MODE") or "").strip())
         or _parse_bool(source_env.get("STREAMLIT_CLOUD"))
     )

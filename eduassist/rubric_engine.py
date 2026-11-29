@@ -63,9 +63,11 @@ def check_recalculation_compatibility(
 ) -> RubricCompatibilityReport:
     """Determine whether existing criterion scores from source_rubric can be safely re-aggregated under target_rubric.
 
-    Deterministic recalculation is ONLY valid when the set of criterion IDs, scoring scales,
-    evaluation instructions, and evidence requirements are unchanged—meaning only weights,
-    passing_threshold, or mandatory_fail_below changed.
+    Deterministic recalculation is ONLY valid when every field that defines what a criterion
+    score *means* is unchanged: criterion IDs, names and descriptions (the name is sent to the
+    Stage B evaluator; the description is the SME-facing definition), scoring scales, evaluation
+    instructions, and evidence requirements. Only weights, passing_threshold, or
+    mandatory_fail_below may differ.
     """
     src_map = {c.criterion_id: c for c in source_rubric.criteria}
     tgt_map = {c.criterion_id: c for c in target_rubric.criteria}
@@ -89,6 +91,16 @@ def check_recalculation_compatibility(
     for cid in sorted(set(src_map.keys()) & set(tgt_map.keys())):
         sc = src_map[cid]
         tc = tgt_map[cid]
+
+        if normalize_text(sc.name) != normalize_text(tc.name):
+            incompatibility_reasons.append(
+                f"Criterion name changed for '{cid}' ('{sc.name}' -> '{tc.name}'); the name is part of the evaluator prompt, so prior scores cannot be reused."
+            )
+
+        if normalize_text(sc.description) != normalize_text(tc.description):
+            incompatibility_reasons.append(
+                f"Criterion description changed for '{cid}'; the criterion's meaning changed, so prior scores cannot be reused."
+            )
 
         if sc.scale_min != tc.scale_min or sc.scale_max != tc.scale_max:
             incompatibility_reasons.append(
@@ -127,6 +139,18 @@ def check_recalculation_compatibility(
     )
 
 
+def _stage_a_mandatory_failures(stage_a: StageACheckResult, workflow_rules: WorkflowRules) -> list[str]:
+    """Deterministic Stage A failures that override any rubric score (cannot be disabled by rubric edits)."""
+    failures: list[str] = [f"Immutable safety violation: {v}" for v in stage_a.immutable_safety_violations]
+    if not stage_a.citation_validity_passed:
+        failures.append("Citation validity failed (nonexistent or disabled KB article cited).")
+    if not stage_a.quote_validity_passed:
+        failures.append("Evidence quote validation failed (quote not found in cited KB article).")
+    if not stage_a.evidence_requirement_passed and workflow_rules.escalate_on_missing_evidence:
+        failures.append("Required KB evidence missing for grounded support response.")
+    return failures
+
+
 def normalize_criterion_score(score: float, scale_min: int, scale_max: int) -> float:
     """Normalize a raw score on [scale_min, scale_max] onto [0.0, 100.0]."""
     span = scale_max - scale_min
@@ -151,9 +175,54 @@ def aggregate_evaluation_stage_c(
     is_primary: bool = True,
     evaluation_status_override: str | None = None,
     upstream_errors: list[str] | None = None,
+    semantic_assessment_available: bool = True,
+    checks_performed: list[str] | None = None,
+    provenance_note: str = "",
+    replayed_historical: dict[str, float] | None = None,
 ) -> EvaluationResult:
-    """Stage C deterministic weighted aggregation with fail-closed invalid-score handling."""
+    """Stage C deterministic weighted aggregation with fail-closed invalid-score handling.
+
+    When ``semantic_assessment_available`` is False (Public Demo deterministic fallback), no rubric
+    criterion is scored: the result is ``incomplete`` with no overall score and can never PASS.
+    Deterministic Stage A failures are still reported as mandatory failures.
+    """
     invalid_reasons: list[str] = list(upstream_errors or [])
+    hist = replayed_historical or {}
+    common_meta = {
+        "checks_performed": list(checks_performed or []),
+        "provenance_note": provenance_note,
+        "replayed_historical_latency_ms": int(hist.get("latency_ms", 0)),
+        "replayed_historical_input_tokens": int(hist.get("input_tokens", 0)),
+        "replayed_historical_output_tokens": int(hist.get("output_tokens", 0)),
+        "replayed_historical_cost_usd": float(hist.get("cost_usd", 0.0)),
+    }
+
+    if not semantic_assessment_available:
+        det_failures = _stage_a_mandatory_failures(stage_a, workflow_rules)
+        escalation_reasons = list(dict.fromkeys(stage_a.escalation_reasons + det_failures))
+        return EvaluationResult(
+            interaction_id=interaction_id,
+            rubric_id=rubric.rubric_id,
+            rubric_version=rubric.version,
+            is_primary=is_primary,
+            evaluation_status="incomplete",
+            invalid_reasons=[],
+            stage_a=stage_a,
+            criterion_scores=[],
+            overall_score=None,
+            passed=False,
+            mandatory_failures=det_failures,
+            escalation_recommended=bool(det_failures) or stage_a.mandatory_escalation_required,
+            escalation_reasons=escalation_reasons,
+            execution_source=execution_source,
+            model_name=model_name,
+            criteria_not_assessed=[c.criterion_id for c in rubric.criteria],
+            latency_ms=latency_ms,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            estimated_cost_usd=estimated_cost_usd,
+            **common_meta,
+        )
 
     if raw_payload is None:
         invalid_reasons.append("Stage B evaluator returned no structured criterion scores.")
@@ -182,6 +251,12 @@ def aggregate_evaluation_stage_c(
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             estimated_cost_usd=estimated_cost_usd,
+            **common_meta,
+        )
+
+    if raw_payload.rubric_version != rubric.version:
+        invalid_reasons.append(
+            f"Evaluator payload declared rubric v{raw_payload.rubric_version}, but the assessment rubric is v{rubric.version}."
         )
 
     expected_criteria = {c.criterion_id: c for c in rubric.criteria}
@@ -274,6 +349,7 @@ def aggregate_evaluation_stage_c(
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             estimated_cost_usd=estimated_cost_usd,
+            **common_meta,
         )
 
     # Deterministic weighted score calculation in Python
@@ -282,19 +358,8 @@ def aggregate_evaluation_stage_c(
         2,
     )
 
-    # Apply immutable safety & deterministic Stage A overrides
-    if stage_a.immutable_safety_violations:
-        for violation in stage_a.immutable_safety_violations:
-            mandatory_failures.append(f"Immutable safety violation: {violation}")
-
-    if not stage_a.citation_validity_passed:
-        mandatory_failures.append("Citation validity failed (nonexistent or disabled KB article cited).")
-
-    if not stage_a.quote_validity_passed:
-        mandatory_failures.append("Evidence quote validation failed (quote not found in cited KB article).")
-
-    if not stage_a.evidence_requirement_passed and workflow_rules.escalate_on_missing_evidence:
-        mandatory_failures.append("Required KB evidence missing for grounded support response.")
+    # Apply deterministic Stage A overrides (safety policy rules, citations, quotes, evidence)
+    mandatory_failures.extend(_stage_a_mandatory_failures(stage_a, workflow_rules))
 
     effective_threshold = max(rubric.passing_threshold, 0.0)
     below_threshold = overall_score < effective_threshold
@@ -343,6 +408,7 @@ def aggregate_evaluation_stage_c(
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         estimated_cost_usd=estimated_cost_usd,
+        **common_meta,
     )
 
 
@@ -358,13 +424,19 @@ def recalculate_evaluation_under_rubric(
     Never mutates original_eval and never reuses incompatible criterion scores.
     """
     report = check_recalculation_compatibility(source_rubric, target_rubric)
+    if (original_eval.rubric_id, original_eval.rubric_version) != (source_rubric.rubric_id, source_rubric.version):
+        report.compatible = False
+        report.incompatibility_reasons.append(
+            f"Original evaluation was scored under {original_eval.rubric_id} v{original_eval.rubric_version}, "
+            f"not the supplied source rubric v{source_rubric.version}."
+        )
     if not report.compatible:
         return None, report
 
-    if original_eval.evaluation_status == "invalid" or not original_eval.criterion_scores:
+    if original_eval.evaluation_status in ("invalid", "incomplete") or not original_eval.criterion_scores:
         report.compatible = False
         report.incompatibility_reasons.append(
-            "Original evaluation has invalid or missing criterion scores and cannot be recalculated."
+            "Original evaluation has invalid, unassessed, or missing criterion scores and cannot be recalculated."
         )
         return None, report
 
@@ -396,5 +468,9 @@ def recalculate_evaluation_under_rubric(
         estimated_cost_usd=0.0,
         is_primary=False,
         evaluation_status_override="recalculated",
+        provenance_note=(
+            f"Deterministic recalculation of v{source_rubric.version} criterion scores "
+            f"({original_eval.model_name}) under v{target_rubric.version} weights/threshold; no new AI evaluation."
+        ),
     )
     return recalculated, report

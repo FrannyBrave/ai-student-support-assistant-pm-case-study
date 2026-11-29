@@ -8,6 +8,7 @@ from eduassist.config import AppConfig
 from eduassist.orchestrator import EduAssistOrchestrator
 from eduassist.storage import SessionStore, load_demo_scenarios
 from ui.components import (
+    evaluation_outcome_label,
     execution_source_pill,
     render_evaluation_card,
     render_source_snapshots,
@@ -24,11 +25,12 @@ def render_support_assistant(
     mode_pill = (
         pill("Live Claude API Mode", "success")
         if config.is_live_allowed
-        else pill("Public Demo Mode · Labeled Fixtures & Deterministic Fallback", "primary")
+        else pill("Public Demo Mode · Recorded Traces, Fixtures & Deterministic Checks · No AI Calls", "primary")
     )
     render_page_header(
         "Student Support Assistant",
-        "Interactive student support for fictional Northstar Learning with grounded citations, immutable safety escalation, and immediate 3-stage quality assessment.",
+        "Interactive student support for fictional Northstar Learning with citation checks, pattern-based safety escalation, and transparent 3-stage quality assessment. "
+        "In Public Demo Mode, the 6 scenarios replay recorded Claude executions; custom questions use deterministic templates and are not semantically scored.",
         badges_html=mode_pill + pill(f"Active Rubric: v{store.get_active_rubric().version}", "info"),
     )
 
@@ -133,15 +135,16 @@ def render_support_assistant(
                 inter = outcome.interaction
                 ev = outcome.evaluation
 
+                outcome_text, outcome_tone = evaluation_outcome_label(ev)
                 meta_badges = (
                     execution_source_pill(inter.execution_source)
                     + pill(f"Intent: {inter.intent}", "neutral")
                     + (pill("Escalated (Simulated Ticket)", "warning") if inter.escalated else pill("Self-Service / Guided", "success"))
                     + pill(
-                        f"Rubric v{ev.rubric_version}: {ev.overall_score:.0f}/100 ({'PASS' if ev.passed else 'FAIL'})"
+                        f"Rubric v{ev.rubric_version}: {ev.overall_score:.0f}/100 ({outcome_text})"
                         if ev.overall_score is not None
-                        else f"Rubric v{ev.rubric_version}: INVALID",
-                        "success" if ev.passed else "danger",
+                        else f"Rubric v{ev.rubric_version}: {outcome_text}",
+                        outcome_tone,
                     )
                 )
                 st.session_state["chat_messages"].append(
@@ -161,7 +164,7 @@ def render_support_assistant(
                 st.error(f"Unable to process inquiry safely: {exc}")
 
     with right_col:
-        st.markdown("#### Live Quality & Grounding Inspector")
+        st.markdown("#### Quality & Grounding Inspector")
         latest_id = st.session_state.get("latest_interaction_id")
         if not latest_id:
             st.markdown(
@@ -189,6 +192,14 @@ def render_support_assistant(
                     + pill(f"Intent: {inter.intent}", "info"),
                     unsafe_allow_html=True,
                 )
+                if inter.provenance_note:
+                    st.caption(f"Response provenance: {inter.provenance_note}")
+                if inter.replayed_historical_cost_usd or inter.replayed_historical_latency_ms:
+                    st.caption(
+                        f"Recorded responder execution (historical, not incurred now): {inter.replayed_historical_latency_ms:,} ms · "
+                        f"calculated ${inter.replayed_historical_cost_usd:.4f}. This session: ${inter.estimated_cost_usd:.4f}, "
+                        f"{inter.latency_ms:,} ms local replay."
+                    )
                 if inter.ticket:
                     render_ticket_card(inter.ticket)
 

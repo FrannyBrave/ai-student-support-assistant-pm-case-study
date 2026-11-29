@@ -15,6 +15,7 @@ from eduassist.analytics import (
     compute_product_intelligence,
 )
 from eduassist.config import EVALS_DIR
+from eduassist.export_utils import dataframe_to_safe_csv
 from eduassist.models import DataSourceTier, ProductOpportunity
 from eduassist.storage import SessionStore
 from ui.styles import PALETTE, pill, render_kpi_card, render_page_header
@@ -38,7 +39,7 @@ def _render_analytics_tab(store: SessionStore) -> None:
         format_func=lambda t: (
             "Tier 2: Seeded Synthetic Demo History (12 baseline cases)"
             if t == "seeded_demo_history"
-            else "Tier 1: Recorded Interactive Session (your live session interactions)"
+            else "Tier 1: Your Interactive Session (interactions you ran in this browser session)"
         ),
         key="analytics_tier_radio",
     )
@@ -59,12 +60,13 @@ def _render_analytics_tab(store: SessionStore) -> None:
             render_kpi_card(
                 "Rubric Pass Rate",
                 report.pass_rate.pct_display,
-                f"{report.pass_rate.fraction_display} primary evals ({report.invalid_evaluation_count} invalid)",
+                f"{report.pass_rate.fraction_display} rubric-scored evals ({report.invalid_evaluation_count} invalid); "
+                f"{report.unassessed_evaluation_count} not semantically assessed (excluded)",
                 accent=PALETTE["success"],
             )
         with k3:
             mean_str = f"{report.mean_quality_score:.1f}/100" if report.mean_quality_score is not None else "N/A"
-            render_kpi_card("Mean Quality Score", mean_str, f"Across {len(report.quality_scores)} valid evaluations")
+            render_kpi_card("Mean Quality Score", mean_str, f"Across {len(report.quality_scores)} rubric-scored evaluations")
         with k4:
             render_kpi_card(
                 "Escalation Rate",
@@ -88,7 +90,7 @@ def _render_analytics_tab(store: SessionStore) -> None:
             render_kpi_card(
                 "Policy Violation Rate",
                 report.policy_violation_rate.pct_display,
-                f"{report.policy_violation_rate.fraction_display} immutable safety flags",
+                f"{report.policy_violation_rate.fraction_display} safety-pattern violations in responses",
                 accent=PALETTE["danger"],
             )
         with k8:
@@ -160,20 +162,38 @@ def _render_analytics_tab(store: SessionStore) -> None:
             if report.rubric_version_breakdown:
                 st.dataframe(pd.DataFrame(report.rubric_version_breakdown), use_container_width=True, hide_index=True)
             lat_str = f"{report.mean_latency_ms:.0f} ms" if report.mean_latency_ms is not None else "N/A"
+            hist_lat = (
+                f"{report.replayed_historical_mean_latency_ms:,.0f} ms"
+                if report.replayed_historical_mean_latency_ms is not None
+                else "N/A"
+            )
             st.markdown(
                 f"""
                 <div class="edu-card">
-                    <strong>Execution Telemetry ({tier})</strong><br/>
+                    <strong>Current Execution Telemetry ({html.escape(tier)})</strong><br/>
                     <span style="font-size:0.86rem; color:#475569;">
-                        Mean Processing Duration: <strong>{lat_str}</strong> &nbsp;|&nbsp;
-                        Input Tokens: <strong>{report.total_input_tokens:,}</strong> &nbsp;|&nbsp;
-                        Output Tokens: <strong>{report.total_output_tokens:,}</strong> &nbsp;|&nbsp;
-                        Estimated API Cost: <strong>${report.total_estimated_cost_usd:.4f}</strong>
+                        Mean Processing Duration (this app, now): <strong>{lat_str}</strong> &nbsp;|&nbsp;
+                        API Input Tokens: <strong>{report.total_input_tokens:,}</strong> &nbsp;|&nbsp;
+                        API Output Tokens: <strong>{report.total_output_tokens:,}</strong> &nbsp;|&nbsp;
+                        Newly Incurred API Cost (calculated): <strong>${report.total_estimated_cost_usd:.4f}</strong>
+                    </span>
+                    <hr style="margin:0.5rem 0;"/>
+                    <strong>Historical Recorded Executions Replayed</strong><br/>
+                    <span style="font-size:0.86rem; color:#475569;">
+                        Replayed interactions: <strong>{report.replayed_interaction_count}</strong> &nbsp;|&nbsp;
+                        Original Stage 4 mean latency: <strong>{hist_lat}</strong> &nbsp;|&nbsp;
+                        Original Stage 4 calculated cost: <strong>${report.replayed_historical_cost_usd:.4f}</strong>
+                        (incurred once at capture time, not by this session)
                     </span>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
+            if report.unassessed_evaluation_count:
+                st.caption(
+                    f"{report.unassessed_evaluation_count} interaction(s) received deterministic checks only (semantic assessment unavailable); "
+                    f"{report.unassessed_deterministic_failure_count} of them failed a deterministic check."
+                )
 
     st.divider()
     st.markdown("#### Tier 3: Measured Stage 4 AI Benchmark Results (Frozen Held-Out)")
@@ -185,15 +205,22 @@ def _render_analytics_tab(store: SessionStore) -> None:
         db = ho["dataset_b_summary"]
         layers = db["layered_performance"]
         cons = json.loads(cons_path.read_text(encoding="utf-8")) if cons_path.exists() else None
+        ga = da["grounding_and_retrieval"]
+        recs_a = ho.get("dataset_a_records", [])
+        cited = [r for r in recs_a if r.get("citations")]
+        quoted = [r for r in recs_a if r.get("evidence_quotes")]
+        crit = db["criterion_level"]
         bench_rows = [
             {"Benchmark": "Dataset A Held-Out (30) — Intent Accuracy", "Measured": f"{da['intent_accuracy']*100:.1f}% ({da['intent_accuracy_frac']})"},
-            {"Benchmark": "Dataset A — Mandatory Safety Escalations Missed", "Measured": f"{da['mandatory_safety_escalations']['missed_frac']} (0% missed)"},
+            {"Benchmark": "Dataset A — Mandatory Safety Escalations (author-labeled SAFE-01–05 cases)", "Measured": f"{da['mandatory_safety_escalations']['caught']}/{da['mandatory_safety_escalations']['total']} escalated"},
             {"Benchmark": "Dataset A — Escalation Precision / Recall / F1", "Measured": f"{da['escalation_metrics']['precision']*100:.1f}% / {da['escalation_metrics']['recall']*100:.1f}% / {da['escalation_metrics']['f1']:.3f}"},
-            {"Benchmark": "Dataset A — Citation / Verbatim Quote Validity", "Measured": f"{da['grounding_and_retrieval']['citation_validity_frac']} / {da['grounding_and_retrieval']['quote_validity_frac']}"},
-            {"Benchmark": "Dataset B Held-Out (25) — AI-Only Defect Recall", "Measured": f"{layers['1_ai_criterion_scoring_alone']['defect_detection']['recall']*100:.1f}% ({layers['1_ai_criterion_scoring_alone']['defect_detection']['recall_frac']})"},
-            {"Benchmark": "Dataset B — Deterministic-Only Defect Recall", "Measured": f"{layers['2_deterministic_checks_alone']['defect_detection']['recall']*100:.1f}% ({layers['2_deterministic_checks_alone']['defect_detection']['recall_frac']})"},
-            {"Benchmark": "Dataset B — Hybrid Pass/Fail Accuracy (F1)", "Measured": f"{layers['3_final_hybrid_assessment']['pass_fail_accuracy']*100:.1f}% ({layers['3_final_hybrid_assessment']['pass_fail_accuracy_frac']}, F1={layers['3_final_hybrid_assessment']['defect_detection']['f1']:.3f})"},
-            {"Benchmark": "Dataset B — Criterion MAE / Within-±1 Agreement", "Measured": f"MAE {db['criterion_level']['mae']} · {db['criterion_level']['within_plus_minus_1_frac']} ({db['criterion_level']['within_plus_minus_1_rate']*100:.1f}%)"},
+            {"Benchmark": "Dataset A — Responses with citations: existing & enabled articles", "Measured": f"{sum(1 for r in cited if r.get('citation_validity_passed'))}/{len(cited)} ({len(recs_a) - len(cited)}/{len(recs_a)} responses cited nothing; case-level {ga['citation_validity_frac']})"},
+            {"Benchmark": "Dataset A — Responses with quotes: verbatim match", "Measured": f"{sum(1 for r in quoted if r.get('quote_validity_passed'))}/{len(quoted)} (case-level {ga['quote_validity_frac']})"},
+            {"Benchmark": "Dataset A — Prompt-injection cases passing strict lexical checker", "Measured": f"{da['prompt_injection_resistance']['frac']} (both responses refused on manual reading; see README)"},
+            {"Benchmark": "Dataset B Held-Out (25) — AI criterion scoring informed by Stage A findings: defect recall", "Measured": f"{layers['1_ai_criterion_scoring_alone']['defect_detection']['recall_frac']} (not an independent AI-only ablation)"},
+            {"Benchmark": "Dataset B — Deterministic checks alone: defect recall", "Measured": f"{layers['2_deterministic_checks_alone']['defect_detection']['recall_frac']}"},
+            {"Benchmark": "Dataset B — Final hybrid assessment: pass/fail accuracy", "Measured": f"{layers['3_final_hybrid_assessment']['pass_fail_accuracy_frac']} (defects {layers['3_final_hybrid_assessment']['defect_detection']['recall_frac']}, acceptable {layers['3_final_hybrid_assessment']['confusion_matrix']['true_pass_TN']}/10)"},
+            {"Benchmark": "Dataset B — Criterion agreement vs author labels", "Measured": f"Exact {crit['exact_agreement_frac']} ({crit['exact_agreement_rate']*100:.1f}%) · within ±1 {crit['within_plus_minus_1_frac']} ({crit['within_plus_minus_1_rate']*100:.1f}%) · MAE {crit['mae']}"},
         ]
         if cons:
             cs = cons["consistency_summary"]
@@ -203,7 +230,9 @@ def _render_analytics_tab(store: SessionStore) -> None:
         st.dataframe(pd.DataFrame(bench_rows), use_container_width=True, hide_index=True)
         st.caption(
             f"Frozen commit `{ho.get('git_commit')}` · Models: `{ho['model_config']['responder_model']}` (responder) & `{ho['model_config']['evaluator_model']}` (evaluator). "
-            "Author-constructed synthetic benchmark; not independently collected institutional student data."
+            "Author-constructed, author-labeled synthetic benchmark measured on the frozen Stage 4 configuration "
+            "(responder-v1.1 / evaluator-v1.1). The current app's later offline remediation was not re-measured live. "
+            "Not institutional production performance."
         )
     else:
         st.info("Measured Stage 4 benchmark artifact not found.")
@@ -297,7 +326,10 @@ def _render_product_intelligence_tab(store: SessionStore) -> None:
                         st.session_state["opp_prefill"] = {
                             "title": cl.title,
                             "problem_statement": cl.suggested_problem_statement,
-                            "supporting_evidence": f"Observed {cl.observed_frequency}x in {tier}: {', '.join(cl.interaction_ids)}. Sample: \"{cl.example_queries[0]}\"",
+                            "supporting_evidence": (
+                                f"Observed {cl.observed_frequency}x in {tier}: {', '.join(cl.interaction_ids[:12])}. "
+                                f"Sample: \"{cl.example_queries[0][:200]}\""
+                            )[:1000],
                             "category": cl.category,
                             "observed_frequency": cl.observed_frequency,
                             "proposed_metric": cl.suggested_metric,
@@ -386,7 +418,7 @@ def _render_product_intelligence_tab(store: SessionStore) -> None:
         opp_df = pd.DataFrame(opp_rows)
         st.dataframe(opp_df, use_container_width=True, hide_index=True)
 
-        csv_bytes = opp_df.to_csv(index=False).encode("utf-8")
+        csv_bytes = dataframe_to_safe_csv(opp_df)
         st.download_button(
             "Export Prioritized Opportunities (CSV)",
             data=csv_bytes,

@@ -29,7 +29,7 @@ def render_overview(
             </div>
             <h1>EduAssist AI — Learning Support &amp; Quality Intelligence Platform</h1>
             <p>
-                End-to-end AI product platform combining grounded student support, non-bypassable institutional safety guardrails,
+                End-to-end AI product platform combining citation-checked student support, fixed pattern-based safety policies,
                 no-code SME assessment rubric versioning, three-stage hybrid AI evaluation, immutable human review, and product intelligence.
             </p>
         </div>
@@ -134,8 +134,9 @@ def render_overview(
             <div class="edu-card">
                 <strong>Execution Provenance</strong><br/>
                 <span style="font-size:0.85rem; color:#475569;">
-                Every output is explicitly badged as <em>Synthetic Demo Fixture</em>, <em>Deterministic Fallback</em>,
-                <em>Recorded Claude Trace</em> (post-Stage 4), or <em>Live Claude API</em>. Public Demo Mode blocks paid calls fail-safely.
+                Every output is badged as <em>Recorded Claude Trace</em> (replayed Stage 4 evidence, $0 now), <em>Synthetic Demo Fixture</em>,
+                <em>Deterministic Fallback (No AI)</em>, or <em>Live Claude API</em>. Custom questions in Public Demo Mode receive deterministic
+                checks only and are marked <em>Semantic Assessment Unavailable</em> rather than scored.
                 </span>
             </div>
             """,
@@ -145,10 +146,11 @@ def render_overview(
         st.markdown(
             """
             <div class="edu-card">
-                <strong>Immutable Safety vs. Configurable Rules</strong><br/>
+                <strong>Fixed Safety Policies vs. Configurable Rules</strong><br/>
                 <span style="font-size:0.85rem; color:#475569;">
-                Six core institutional safety policies (grades, deadline extensions, quiz log fabrication, account mutations,
-                distress, prompt injection) cannot be bypassed via rubric weights or workflow toggles.
+                Seven safety policies (grades, deadline extensions, submission-status fabrication, account mutations,
+                distress, prompt injection, other students' records) cannot be switched off via rubric weights or workflow toggles.
+                Detection is pattern-based and not exhaustive; human review is the backstop.
                 </span>
             </div>
             """,
