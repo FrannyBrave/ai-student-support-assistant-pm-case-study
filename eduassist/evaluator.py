@@ -40,6 +40,7 @@ class HybridEvaluator:
         rubric: RubricVersion,
         workflow_rules: WorkflowRules,
         is_primary: bool = True,
+        scenario_key: str | None = None,
     ) -> EvaluationResult:
         # Stage A — Deterministic policy, citation, quote, and evidence checks
         stage_a = run_stage_a_checks(
@@ -84,6 +85,7 @@ class HybridEvaluator:
             stage_a=stage_a,
             escalated=escalated,
             clarification_asked=clarification_asked,
+            scenario_key=scenario_key,
         )
 
         # Stage C — Deterministic aggregation & fail-closed overrides

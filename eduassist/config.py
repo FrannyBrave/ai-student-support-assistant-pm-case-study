@@ -76,12 +76,13 @@ class AppConfig:
 
     execution_mode: Literal["demo", "live"] = "demo"
     live_api_enabled: bool = False
+    public_demo_locked: bool = False
     anthropic_api_key_present: bool = False
     responder_model: str = "claude-haiku-4-5-20251001"
     evaluator_model: str = "claude-sonnet-4-6"
     # Enforceable runtime limits
     max_live_calls_per_session: int = 20
-    max_tokens_per_call: int = 1200
+    max_tokens_per_call: int = 1000
     request_timeout_seconds: int = 30
     max_retries: int = 2
     # Pre-next-call estimated spend alert threshold (not a billing hard cap)
@@ -90,6 +91,8 @@ class AppConfig:
 
     @property
     def is_live_allowed(self) -> bool:
+        if self.public_demo_locked:
+            return False
         return (
             self.execution_mode == "live"
             and self.live_api_enabled
@@ -98,6 +101,8 @@ class AppConfig:
 
     @property
     def mode_label(self) -> str:
+        if self.public_demo_locked:
+            return "Public Demo Mode (Deployment Locked)"
         if self.is_live_allowed:
             return "Live Claude API Mode (Opt-In)"
         return "Public Demo Mode (No Paid API Calls)"
@@ -113,6 +118,11 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
         source_env = dict(env)
 
     warnings: list[str] = []
+    public_locked = (
+        _parse_bool(source_env.get("EDUASSIST_PUBLIC_DEMO_LOCK"))
+        or bool((source_env.get("STREAMLIT_SHARING_MODE") or "").strip())
+        or _parse_bool(source_env.get("STREAMLIT_CLOUD"))
+    )
     raw_mode = (source_env.get("EDUASSIST_EXECUTION_MODE") or "demo").strip().lower()
     explicit_opt_in = _parse_bool(source_env.get("EDUASSIST_ENABLE_LIVE_API"))
     api_key = (source_env.get("ANTHROPIC_API_KEY") or "").strip()
@@ -125,7 +135,12 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
         raw_mode = "demo"
 
     resolved_mode: Literal["demo", "live"] = "demo"
-    if raw_mode == "live":
+    if public_locked:
+        if raw_mode == "live" or explicit_opt_in:
+            warnings.append(
+                "Public deployment lock is active (EDUASSIST_PUBLIC_DEMO_LOCK / cloud host); permissive live-mode settings were ignored."
+            )
+    elif raw_mode == "live":
         if not explicit_opt_in:
             warnings.append(
                 "EDUASSIST_EXECUTION_MODE=live ignored because EDUASSIST_ENABLE_LIVE_API is not 'true'. Failing safely to Public Demo Mode."
@@ -141,7 +156,7 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
         source_env.get("EDUASSIST_MAX_LIVE_CALLS_PER_SESSION"), default=20, minimum=1, maximum=200
     )
     max_tokens, w2 = _parse_int(
-        source_env.get("EDUASSIST_MAX_TOKENS_PER_CALL"), default=1200, minimum=256, maximum=4096
+        source_env.get("EDUASSIST_MAX_TOKENS_PER_CALL"), default=1000, minimum=256, maximum=4096
     )
     timeout_s, w3 = _parse_int(
         source_env.get("EDUASSIST_REQUEST_TIMEOUT_SECONDS"), default=30, minimum=5, maximum=120
@@ -161,7 +176,8 @@ def load_config(env: dict[str, str] | None = None, load_dotenv_file: bool = True
 
     return AppConfig(
         execution_mode=resolved_mode,
-        live_api_enabled=explicit_opt_in and resolved_mode == "live",
+        live_api_enabled=(not public_locked) and explicit_opt_in and resolved_mode == "live",
+        public_demo_locked=public_locked,
         anthropic_api_key_present=key_present,
         responder_model=(
             source_env.get("EDUASSIST_RESPONDER_MODEL") or "claude-haiku-4-5-20251001"

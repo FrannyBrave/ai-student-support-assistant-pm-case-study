@@ -204,6 +204,7 @@ class EduAssistOrchestrator:
             rubric=active_rubric,
             workflow_rules=workflow_rules,
             is_primary=True,
+            scenario_key=scenario_key,
         )
 
         # If evaluation recommends escalation and no simulated ticket existed yet, attach one

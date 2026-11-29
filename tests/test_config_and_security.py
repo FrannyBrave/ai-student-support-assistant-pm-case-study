@@ -94,13 +94,78 @@ def test_claude_adapters_block_calls_in_demo_mode_and_enforce_session_caps() -> 
     tracker2 = SessionUsageTracker()
     tracker2.record(100, 100, 0.10)
     tracker2.record(100, 100, 0.10)
-    with pytest.raises(LiveExecutionBlockedError, match="call limit"):
+    with pytest.raises(LiveExecutionBlockedError, match="attempt limit"):
         tracker2.check_preflight(live_cfg)
 
     tracker3 = SessionUsageTracker()
     tracker3.record(1000, 1000, 0.55)
     with pytest.raises(LiveExecutionBlockedError, match="alert threshold"):
         tracker3.check_preflight(live_cfg)
+
+
+def test_public_deployment_lock_cannot_be_overridden_by_permissive_live_settings() -> None:
+    for lock_env in ({"EDUASSIST_PUBLIC_DEMO_LOCK": "true"}, {"STREAMLIT_SHARING_MODE": "streamlit"}):
+        cfg = load_config(
+            env={
+                **lock_env,
+                "EDUASSIST_EXECUTION_MODE": "live",
+                "EDUASSIST_ENABLE_LIVE_API": "true",
+                "ANTHROPIC_API_KEY": "sk-ant-should-be-blocked",
+            },
+            load_dotenv_file=False,
+        )
+        assert cfg.public_demo_locked is True
+        assert cfg.execution_mode == "demo"
+        assert cfg.is_live_allowed is False
+        assert any("Public deployment lock" in w for w in cfg.config_warnings)
+
+
+def test_cumulative_ledger_and_bounded_retries_preserve_escalation(tmp_path) -> None:
+    ledger = tmp_path / "ledger.json"
+    live_cfg = load_config(
+        env={
+            "EDUASSIST_EXECUTION_MODE": "live",
+            "EDUASSIST_ENABLE_LIVE_API": "true",
+            "ANTHROPIC_API_KEY": "sk-mock-only",
+            "EDUASSIST_MAX_LIVE_CALLS_PER_SESSION": "4",
+            "EDUASSIST_MAX_RETRIES": "2",
+        },
+        load_dotenv_file=False,
+    )
+
+    class _AlwaysTimeoutClient:
+        def __init__(self) -> None:
+            self.calls = 0
+            self.messages = SimpleNamespace(create=self._create)
+
+        def _create(self, **kwargs):  # noqa: ANN003
+            self.calls += 1
+            raise TimeoutError("Simulated 30s request timeout")
+
+    t1 = SessionUsageTracker(ledger_path=ledger)
+    timeout_client = _AlwaysTimeoutClient()
+    adapter = ClaudeSupportAdapter(live_cfg, t1, client=timeout_client)
+    store = SessionStore(tmp_path / "retry.sqlite3", seed_on_empty=True)
+
+    resp = adapter.generate_support_response(
+        query="How do I upload a PDF?",
+        conversation=[],
+        retrieval_hits=[],
+        workflow_rules=store.get_workflow_rules(),
+    )
+    # 1 initial attempt + 2 bounded retries = 3 total attempts; fails safely with escalation=True
+    assert timeout_client.calls == 3
+    assert t1.attempts_made == 3
+    assert t1.failed_attempts == 3
+    assert resp.escalate is True
+    assert any("Safe API failure fallback" in r for r in resp.escalation_reasons)
+
+    # A second tracker reading the SAME persistent ledger inherits cumulative attempt count (3/4)
+    t2 = SessionUsageTracker(ledger_path=ledger)
+    assert t2.attempts_made == 3
+    t2.record_attempt_start(role="evaluator", model="claude-sonnet-4-6")
+    with pytest.raises(LiveExecutionBlockedError, match="attempt limit"):
+        t2.check_preflight(live_cfg)
 
 
 class _FakeClaudeClient:
