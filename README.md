@@ -2,6 +2,29 @@
 
 **An end-to-end AI Product Management & Agentic Engineering portfolio project** demonstrating how education providers can automate routine student support while empowering Subject-Matter Experts (SMEs) to author versioned AI assessment rubrics, enforce fixed institutional safety policies (deterministic when a recognized pattern triggers), audit AI quality via human-in-the-loop review, and convert recurring support friction into RICE-prioritized product opportunities.
 
+## Quick product preview
+
+![Configurable assessment rubric builder for evaluating AI support responses.](docs/screenshots/03_rubric_builder.png)
+
+*Configurable assessment rubric builder for evaluating AI support responses.*
+
+### Architecture at a glance
+
+```mermaid
+flowchart LR
+    U["Student or quality lead"] --> UI["Streamlit app"]
+    UI --> S["Support orchestration"]
+    K["Knowledge base and safety rules"] --> S
+    S --> A["Claude support response or demo replay"]
+    A --> E["Hybrid quality evaluation"]
+    B["Versioned assessment rubrics"] --> E
+    E --> H["Human review and product intelligence"]
+    H --> D["Session-isolated SQLite"]
+```
+
+*Public demo: recorded Claude traces and deterministic checks; live support and semantic evaluation require private opt-in.*
+
+
 **Author:** Francesca Djoufack · [github.com/FrannyBrave](https://github.com/FrannyBrave)  
 **Live Public Demo:** [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/) *(Anonymous public access · Locked Public Demo Mode · Zero API keys required · Session-isolated)*
 
@@ -29,7 +52,7 @@ Multi-turn student support with 6 guided scenarios (including Jordan's exam-week
 
 ### 3. Configurable Assessment Rubric Builder (Flagship)
 No-code SME authoring for custom criteria, descriptions, weights (strictly validated to `100%`), scoring scales, instructions, evidence rules, passing thresholds, and mandatory-fail floors—plus an evidence-driven **Proposed Rubric v2 Template**.
-![Configurable Assessment Rubric Builder](./docs/screenshots/03_rubric_builder.png)
+[View rubric builder screenshot](./docs/screenshots/03_rubric_builder.png)
 
 ### 4. Immutable Rubric Versioning & Recalculation Comparison
 Editing a rubric publishes an immutable `v(N+1)` without mutating historical evaluations. Compatible changes (weights, thresholds, mandatory floors) recalculate deterministically side-by-side and are labeled as recalculations; incompatible edits (added/removed criteria, changed names, descriptions, scales, instructions, or evidence rules) block silent score reuse and state that a new AI evaluation is required. Historical rubric versions, interactions, evaluations, and reviews are append-only at both application and SQLite-trigger level.
