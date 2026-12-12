@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from eduassist.analytics import compute_operational_analytics, compute_product_intelligence
 from eduassist.config import EVALS_DIR, SEED_DATA_DIR, load_config

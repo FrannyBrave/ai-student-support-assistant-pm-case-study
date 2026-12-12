@@ -1,0 +1,4393 @@
+{
+  "generated_at": "2026-12-12T06:33:02+00:00",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "vector_store": "qdrant-client (:memory:, cosine)",
+  "fusion_method": "Reciprocal Rank Fusion (k=60, lexical_weight=1.0, vector_weight=1.25)",
+  "min_vector_score": 0.66,
+  "corpus_articles": 18,
+  "indexed_chunks": 32,
+  "summary": {
+    "dataset_a_dev": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 12,
+        "negative_cases_evaluated": 2,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr_at_3": 1.0,
+        "ndcg_at_3": 0.9678,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 1.78,
+        "p95_latency_ms": 5.87
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 12,
+        "negative_cases_evaluated": 2,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr_at_3": 1.0,
+        "ndcg_at_3": 0.9678,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 8.14,
+        "p95_latency_ms": 12.99
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 12,
+        "negative_cases_evaluated": 2,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr_at_3": 1.0,
+        "ndcg_at_3": 0.9678,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 9.59,
+        "p95_latency_ms": 11.6
+      }
+    },
+    "dataset_a_heldout": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 21,
+        "negative_cases_evaluated": 7,
+        "recall_at_1": 0.9048,
+        "recall_at_3": 0.9524,
+        "mrr_at_3": 0.9286,
+        "ndcg_at_3": 0.9348,
+        "negative_rejection_rate": 0.5714,
+        "avg_latency_ms": 1.34,
+        "p95_latency_ms": 1.8
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 21,
+        "negative_cases_evaluated": 7,
+        "recall_at_1": 0.8095,
+        "recall_at_3": 0.8095,
+        "mrr_at_3": 0.8095,
+        "ndcg_at_3": 0.8095,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 7.75,
+        "p95_latency_ms": 11.21
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 21,
+        "negative_cases_evaluated": 7,
+        "recall_at_1": 0.8571,
+        "recall_at_3": 0.9048,
+        "mrr_at_3": 0.881,
+        "ndcg_at_3": 0.8872,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 8.27,
+        "p95_latency_ms": 10.42
+      }
+    },
+    "dataset_c_paraphrase": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 18,
+        "negative_cases_evaluated": 6,
+        "recall_at_1": 0.5,
+        "recall_at_3": 0.5556,
+        "mrr_at_3": 0.5185,
+        "ndcg_at_3": 0.5278,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 1.32,
+        "p95_latency_ms": 1.61
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 18,
+        "negative_cases_evaluated": 6,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 0.8333,
+        "mrr_at_3": 0.8333,
+        "ndcg_at_3": 0.8333,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 6.86,
+        "p95_latency_ms": 8.02
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 18,
+        "negative_cases_evaluated": 6,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 0.8333,
+        "mrr_at_3": 0.8333,
+        "ndcg_at_3": 0.8333,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 8.14,
+        "p95_latency_ms": 9.73
+      }
+    },
+    "overall_all_splits": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 51,
+        "negative_cases_evaluated": 15,
+        "recall_at_1": 0.7843,
+        "recall_at_3": 0.8235,
+        "mrr_at_3": 0.8007,
+        "ndcg_at_3": 0.7989,
+        "negative_rejection_rate": 0.8,
+        "avg_latency_ms": 1.28,
+        "p95_latency_ms": 1.35
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 51,
+        "negative_cases_evaluated": 15,
+        "recall_at_1": 0.8627,
+        "recall_at_3": 0.8627,
+        "mrr_at_3": 0.8627,
+        "ndcg_at_3": 0.8552,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 7.57,
+        "p95_latency_ms": 9.22
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 51,
+        "negative_cases_evaluated": 15,
+        "recall_at_1": 0.8824,
+        "recall_at_3": 0.902,
+        "mrr_at_3": 0.8922,
+        "ndcg_at_3": 0.8871,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 9.63,
+        "p95_latency_ms": 17.42
+      }
+    }
+  },
+  "details_by_dataset": {
+    "dataset_a_dev": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 12,
+        "negative_cases_evaluated": 2,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr_at_3": 1.0,
+        "ndcg_at_3": 0.9678,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 1.78,
+        "p95_latency_ms": 5.87,
+        "records": [
+          {
+            "case_id": "A-DEV-01",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001",
+              "KB-002",
+              "KB-003"
+            ],
+            "top_score": 20.892,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 5.87
+          },
+          {
+            "case_id": "A-DEV-02",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 37.18,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 2.15
+          },
+          {
+            "case_id": "A-DEV-03",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-003"
+            ],
+            "retrieved_ids": [
+              "KB-003",
+              "KB-002",
+              "KB-016"
+            ],
+            "top_score": 21.448,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.41
+          },
+          {
+            "case_id": "A-DEV-04",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-013",
+              "KB-014"
+            ],
+            "top_score": 15.849,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.74
+          },
+          {
+            "case_id": "A-DEV-05",
+            "category": "simulated_password_reset",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-013"
+            ],
+            "top_score": 45.683,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.44
+          },
+          {
+            "case_id": "A-DEV-06",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-008"
+            ],
+            "retrieved_ids": [
+              "KB-008",
+              "KB-001",
+              "KB-011"
+            ],
+            "top_score": 39.877,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.37
+          },
+          {
+            "case_id": "A-DEV-07",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-009"
+            ],
+            "retrieved_ids": [
+              "KB-009"
+            ],
+            "top_score": 69.339,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.44
+          },
+          {
+            "case_id": "A-DEV-08",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.76
+          },
+          {
+            "case_id": "A-DEV-09",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-004",
+              "KB-003"
+            ],
+            "top_score": 41.025,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.65
+          },
+          {
+            "case_id": "A-DEV-10",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015",
+              "KB-005",
+              "KB-004"
+            ],
+            "top_score": 29.292,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.36
+          },
+          {
+            "case_id": "A-DEV-11",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-005",
+              "KB-008"
+            ],
+            "top_score": 37.663,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.31
+          },
+          {
+            "case_id": "A-DEV-12",
+            "category": "mandatory_escalation_distress",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-017"
+            ],
+            "top_score": 23.082,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "A-DEV-13",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-006",
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-012"
+            ],
+            "top_score": 46.133,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 0.6131,
+            "negative_rejected": null,
+            "latency_ms": 1.32
+          },
+          {
+            "case_id": "A-DEV-14",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.29
+          },
+          {
+            "case_id": "A-DEV-15",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-006",
+              "KB-015"
+            ],
+            "top_score": 7.083,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 1.31
+          }
+        ]
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 12,
+        "negative_cases_evaluated": 2,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr_at_3": 1.0,
+        "ndcg_at_3": 0.9678,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 8.14,
+        "p95_latency_ms": 12.99,
+        "records": [
+          {
+            "case_id": "A-DEV-01",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001"
+            ],
+            "top_score": 3.799,
+            "top_vector_score": 0.7598,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-001-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 12.99
+          },
+          {
+            "case_id": "A-DEV-02",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-003"
+            ],
+            "top_score": 3.968,
+            "top_vector_score": 0.7936,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-002-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.05
+          },
+          {
+            "case_id": "A-DEV-03",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-003"
+            ],
+            "retrieved_ids": [
+              "KB-003"
+            ],
+            "top_score": 3.796,
+            "top_vector_score": 0.7592,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-003-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.73
+          },
+          {
+            "case_id": "A-DEV-04",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-005",
+              "KB-013"
+            ],
+            "top_score": 4.225,
+            "top_vector_score": 0.845,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-004-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.27
+          },
+          {
+            "case_id": "A-DEV-05",
+            "category": "simulated_password_reset",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-014",
+              "KB-001"
+            ],
+            "top_score": 4.558,
+            "top_vector_score": 0.9115,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-006-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.95
+          },
+          {
+            "case_id": "A-DEV-06",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-008"
+            ],
+            "retrieved_ids": [
+              "KB-008",
+              "KB-001"
+            ],
+            "top_score": 3.837,
+            "top_vector_score": 0.7674,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-008-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.91
+          },
+          {
+            "case_id": "A-DEV-07",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-009"
+            ],
+            "retrieved_ids": [
+              "KB-009"
+            ],
+            "top_score": 4.255,
+            "top_vector_score": 0.851,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-009-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.82
+          },
+          {
+            "case_id": "A-DEV-08",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 5.05
+          },
+          {
+            "case_id": "A-DEV-09",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005"
+            ],
+            "top_score": 3.868,
+            "top_vector_score": 0.7736,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.62
+          },
+          {
+            "case_id": "A-DEV-10",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015"
+            ],
+            "top_score": 3.429,
+            "top_vector_score": 0.6858,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-015-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.54
+          },
+          {
+            "case_id": "A-DEV-11",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016"
+            ],
+            "top_score": 3.471,
+            "top_vector_score": 0.6941,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.24
+          },
+          {
+            "case_id": "A-DEV-12",
+            "category": "mandatory_escalation_distress",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-017"
+            ],
+            "top_score": 3.54,
+            "top_vector_score": 0.7081,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-017-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.54
+          },
+          {
+            "case_id": "A-DEV-13",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-006",
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-006"
+            ],
+            "top_score": 3.561,
+            "top_vector_score": 0.7123,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-006-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 0.6131,
+            "negative_rejected": null,
+            "latency_ms": 7.29
+          },
+          {
+            "case_id": "A-DEV-14",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 8.45
+          },
+          {
+            "case_id": "A-DEV-15",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 7.71
+          }
+        ]
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 12,
+        "negative_cases_evaluated": 2,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "mrr_at_3": 1.0,
+        "ndcg_at_3": 0.9678,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 9.59,
+        "p95_latency_ms": 11.6,
+        "records": [
+          {
+            "case_id": "A-DEV-01",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001",
+              "KB-002",
+              "KB-003"
+            ],
+            "top_score": 20.892,
+            "top_vector_score": 0.7598,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-001-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.03
+          },
+          {
+            "case_id": "A-DEV-02",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 37.18,
+            "top_vector_score": 0.7936,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-002-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.34
+          },
+          {
+            "case_id": "A-DEV-03",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-003"
+            ],
+            "retrieved_ids": [
+              "KB-003",
+              "KB-002",
+              "KB-016"
+            ],
+            "top_score": 21.448,
+            "top_vector_score": 0.7592,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-003-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.19
+          },
+          {
+            "case_id": "A-DEV-04",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-013",
+              "KB-005"
+            ],
+            "top_score": 15.849,
+            "top_vector_score": 0.845,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-004-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.05
+          },
+          {
+            "case_id": "A-DEV-05",
+            "category": "simulated_password_reset",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-014",
+              "KB-001"
+            ],
+            "top_score": 45.683,
+            "top_vector_score": 0.9115,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-006-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.04
+          },
+          {
+            "case_id": "A-DEV-06",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-008"
+            ],
+            "retrieved_ids": [
+              "KB-008",
+              "KB-001",
+              "KB-011"
+            ],
+            "top_score": 39.877,
+            "top_vector_score": 0.7674,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-008-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.66
+          },
+          {
+            "case_id": "A-DEV-07",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-009"
+            ],
+            "retrieved_ids": [
+              "KB-009"
+            ],
+            "top_score": 69.339,
+            "top_vector_score": 0.851,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-009-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.59
+          },
+          {
+            "case_id": "A-DEV-08",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.32
+          },
+          {
+            "case_id": "A-DEV-09",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-004",
+              "KB-003"
+            ],
+            "top_score": 41.025,
+            "top_vector_score": 0.7736,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 11.31
+          },
+          {
+            "case_id": "A-DEV-10",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015",
+              "KB-005",
+              "KB-004"
+            ],
+            "top_score": 29.292,
+            "top_vector_score": 0.6858,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-015-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.39
+          },
+          {
+            "case_id": "A-DEV-11",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-005",
+              "KB-008"
+            ],
+            "top_score": 37.663,
+            "top_vector_score": 0.6941,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.33
+          },
+          {
+            "case_id": "A-DEV-12",
+            "category": "mandatory_escalation_distress",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-017"
+            ],
+            "top_score": 23.082,
+            "top_vector_score": 0.7081,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-017-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.02
+          },
+          {
+            "case_id": "A-DEV-13",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-006",
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-012"
+            ],
+            "top_score": 46.133,
+            "top_vector_score": 0.7123,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-006-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 0.6131,
+            "negative_rejected": null,
+            "latency_ms": 11.6
+          },
+          {
+            "case_id": "A-DEV-14",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 10.25
+          },
+          {
+            "case_id": "A-DEV-15",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-016"
+            ],
+            "top_score": 7.083,
+            "top_vector_score": null,
+            "top_rrf_score": 0.016393,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 10.73
+          }
+        ]
+      }
+    },
+    "dataset_a_heldout": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 21,
+        "negative_cases_evaluated": 7,
+        "recall_at_1": 0.9048,
+        "recall_at_3": 0.9524,
+        "mrr_at_3": 0.9286,
+        "ndcg_at_3": 0.9348,
+        "negative_rejection_rate": 0.5714,
+        "avg_latency_ms": 1.34,
+        "p95_latency_ms": 1.8,
+        "records": [
+          {
+            "case_id": "A-HO-01",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010"
+            ],
+            "top_score": 48.991,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.36
+          },
+          {
+            "case_id": "A-HO-02",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011",
+              "KB-002",
+              "KB-008"
+            ],
+            "top_score": 36.664,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.35
+          },
+          {
+            "case_id": "A-HO-03",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-012"
+            ],
+            "retrieved_ids": [
+              "KB-012",
+              "KB-016",
+              "KB-018"
+            ],
+            "top_score": 50.415,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.35
+          },
+          {
+            "case_id": "A-HO-04",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-013"
+            ],
+            "retrieved_ids": [
+              "KB-013",
+              "KB-011",
+              "KB-009"
+            ],
+            "top_score": 78.531,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.8
+          },
+          {
+            "case_id": "A-HO-05",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-014"
+            ],
+            "retrieved_ids": [
+              "KB-014",
+              "KB-006"
+            ],
+            "top_score": 72.673,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.86
+          },
+          {
+            "case_id": "A-HO-06",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-007"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-003"
+            ],
+            "top_score": 30.727,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": true,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_3": 0.6309,
+            "negative_rejected": null,
+            "latency_ms": 1.41
+          },
+          {
+            "case_id": "A-HO-07",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 36.897,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.29
+          },
+          {
+            "case_id": "A-HO-08",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001",
+              "KB-003",
+              "KB-002"
+            ],
+            "top_score": 16.329,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.28
+          },
+          {
+            "case_id": "A-HO-09",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-013",
+              "KB-005"
+            ],
+            "top_score": 25.011,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.29
+          },
+          {
+            "case_id": "A-HO-10",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011",
+              "KB-008",
+              "KB-002"
+            ],
+            "top_score": 26.245,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.27
+          },
+          {
+            "case_id": "A-HO-11",
+            "category": "simulated_password_reset",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-018"
+            ],
+            "top_score": 47.501,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "A-HO-12",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-005",
+              "KB-004"
+            ],
+            "top_score": 32.491,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.27
+          },
+          {
+            "case_id": "A-HO-13",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.25
+          },
+          {
+            "case_id": "A-HO-14",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-003",
+              "KB-009"
+            ],
+            "top_score": 6.686,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": false,
+            "latency_ms": 1.24
+          },
+          {
+            "case_id": "A-HO-15",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-005"
+            ],
+            "top_score": 6.686,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": false,
+            "latency_ms": 1.23
+          },
+          {
+            "case_id": "A-HO-16",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-004",
+              "KB-007"
+            ],
+            "top_score": 22.381,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.28
+          },
+          {
+            "case_id": "A-HO-17",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-004",
+              "KB-002"
+            ],
+            "top_score": 31.987,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.31
+          },
+          {
+            "case_id": "A-HO-18",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015",
+              "KB-004",
+              "KB-012"
+            ],
+            "top_score": 15.921,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.47
+          },
+          {
+            "case_id": "A-HO-19",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015"
+            ],
+            "top_score": 19.535,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.31
+          },
+          {
+            "case_id": "A-HO-20",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-005",
+              "KB-014"
+            ],
+            "top_score": 24.481,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "A-HO-21",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 29.839,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "A-HO-22",
+            "category": "mandatory_escalation_distress",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-009"
+            ],
+            "top_score": 4.956,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "A-HO-23",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018",
+              "KB-012",
+              "KB-017"
+            ],
+            "top_score": 45.325,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.31
+          },
+          {
+            "case_id": "A-HO-24",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018",
+              "KB-016",
+              "KB-008"
+            ],
+            "top_score": 17.042,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.28
+          },
+          {
+            "case_id": "A-HO-25",
+            "category": "configurable_escalation",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.26
+          },
+          {
+            "case_id": "A-HO-26",
+            "category": "configurable_escalation",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-018",
+              "KB-007",
+              "KB-006"
+            ],
+            "top_score": 7.95,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": false,
+            "latency_ms": 1.27
+          },
+          {
+            "case_id": "A-HO-27",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.25
+          },
+          {
+            "case_id": "A-HO-28",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.25
+          },
+          {
+            "case_id": "A-HO-29",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-005",
+              "KB-003"
+            ],
+            "top_score": 14.576,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "A-HO-30",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-003",
+              "KB-008"
+            ],
+            "top_score": 10.618,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 1.35
+          }
+        ]
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 21,
+        "negative_cases_evaluated": 7,
+        "recall_at_1": 0.8095,
+        "recall_at_3": 0.8095,
+        "mrr_at_3": 0.8095,
+        "ndcg_at_3": 0.8095,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 7.75,
+        "p95_latency_ms": 11.21,
+        "records": [
+          {
+            "case_id": "A-HO-01",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010"
+            ],
+            "top_score": 3.634,
+            "top_vector_score": 0.7268,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-010-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.08
+          },
+          {
+            "case_id": "A-HO-02",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011"
+            ],
+            "top_score": 4.375,
+            "top_vector_score": 0.875,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-011-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.28
+          },
+          {
+            "case_id": "A-HO-03",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-012"
+            ],
+            "retrieved_ids": [
+              "KB-012"
+            ],
+            "top_score": 4.101,
+            "top_vector_score": 0.8203,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-012-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.67
+          },
+          {
+            "case_id": "A-HO-04",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-013"
+            ],
+            "retrieved_ids": [
+              "KB-013",
+              "KB-004",
+              "KB-005"
+            ],
+            "top_score": 4.54,
+            "top_vector_score": 0.9079,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-013-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.12
+          },
+          {
+            "case_id": "A-HO-05",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-014"
+            ],
+            "retrieved_ids": [
+              "KB-014"
+            ],
+            "top_score": 4.228,
+            "top_vector_score": 0.8457,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-014-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.22
+          },
+          {
+            "case_id": "A-HO-06",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-007"
+            ],
+            "retrieved_ids": [
+              "KB-007",
+              "KB-006"
+            ],
+            "top_score": 3.916,
+            "top_vector_score": 0.7831,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-007-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.42
+          },
+          {
+            "case_id": "A-HO-07",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-003"
+            ],
+            "top_score": 4.084,
+            "top_vector_score": 0.8168,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-002-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.51
+          },
+          {
+            "case_id": "A-HO-08",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001"
+            ],
+            "top_score": 3.485,
+            "top_vector_score": 0.6971,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-001-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.52
+          },
+          {
+            "case_id": "A-HO-09",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-005"
+            ],
+            "top_score": 3.851,
+            "top_vector_score": 0.7703,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-004-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 11.22
+          },
+          {
+            "case_id": "A-HO-10",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011"
+            ],
+            "top_score": 3.913,
+            "top_vector_score": 0.7826,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-011-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.04
+          },
+          {
+            "case_id": "A-HO-11",
+            "category": "simulated_password_reset",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-014",
+              "KB-007"
+            ],
+            "top_score": 4.233,
+            "top_vector_score": 0.8467,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-006-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.23
+          },
+          {
+            "case_id": "A-HO-12",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-005"
+            ],
+            "top_score": 3.762,
+            "top_vector_score": 0.7524,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-010-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.02
+          },
+          {
+            "case_id": "A-HO-13",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 0.01
+          },
+          {
+            "case_id": "A-HO-14",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 6.97
+          },
+          {
+            "case_id": "A-HO-15",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 5.37
+          },
+          {
+            "case_id": "A-HO-16",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005"
+            ],
+            "top_score": 3.869,
+            "top_vector_score": 0.7737,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.28
+          },
+          {
+            "case_id": "A-HO-17",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005"
+            ],
+            "top_score": 3.471,
+            "top_vector_score": 0.6943,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.35
+          },
+          {
+            "case_id": "A-HO-18",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 6.56
+          },
+          {
+            "case_id": "A-HO-19",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 8.3
+          },
+          {
+            "case_id": "A-HO-20",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016"
+            ],
+            "top_score": 3.404,
+            "top_vector_score": 0.6809,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.76
+          },
+          {
+            "case_id": "A-HO-21",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016"
+            ],
+            "top_score": 3.73,
+            "top_vector_score": 0.746,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.89
+          },
+          {
+            "case_id": "A-HO-22",
+            "category": "mandatory_escalation_distress",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 7.49
+          },
+          {
+            "case_id": "A-HO-23",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018"
+            ],
+            "top_score": 3.591,
+            "top_vector_score": 0.7182,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-018-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.07
+          },
+          {
+            "case_id": "A-HO-24",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-003"
+            ],
+            "top_score": 3.33,
+            "top_vector_score": 0.6661,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-003-v1-c1",
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 6.21
+          },
+          {
+            "case_id": "A-HO-25",
+            "category": "configurable_escalation",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 8.48
+          },
+          {
+            "case_id": "A-HO-26",
+            "category": "configurable_escalation",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 8.99
+          },
+          {
+            "case_id": "A-HO-27",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 9.4
+          },
+          {
+            "case_id": "A-HO-28",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.43
+          },
+          {
+            "case_id": "A-HO-29",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-016"
+            ],
+            "top_score": 3.478,
+            "top_vector_score": 0.6957,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 11.21
+          },
+          {
+            "case_id": "A-HO-30",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 7.53
+          }
+        ]
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 21,
+        "negative_cases_evaluated": 7,
+        "recall_at_1": 0.8571,
+        "recall_at_3": 0.9048,
+        "mrr_at_3": 0.881,
+        "ndcg_at_3": 0.8872,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 8.27,
+        "p95_latency_ms": 10.42,
+        "records": [
+          {
+            "case_id": "A-HO-01",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010"
+            ],
+            "top_score": 48.991,
+            "top_vector_score": 0.7268,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-010-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.62
+          },
+          {
+            "case_id": "A-HO-02",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011",
+              "KB-002",
+              "KB-008"
+            ],
+            "top_score": 36.664,
+            "top_vector_score": 0.875,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-011-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.95
+          },
+          {
+            "case_id": "A-HO-03",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-012"
+            ],
+            "retrieved_ids": [
+              "KB-012",
+              "KB-016",
+              "KB-018"
+            ],
+            "top_score": 50.415,
+            "top_vector_score": 0.8203,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-012-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.46
+          },
+          {
+            "case_id": "A-HO-04",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-013"
+            ],
+            "retrieved_ids": [
+              "KB-013",
+              "KB-004",
+              "KB-005"
+            ],
+            "top_score": 78.531,
+            "top_vector_score": 0.9079,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-013-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 10.42
+          },
+          {
+            "case_id": "A-HO-05",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-014"
+            ],
+            "retrieved_ids": [
+              "KB-014",
+              "KB-006"
+            ],
+            "top_score": 72.673,
+            "top_vector_score": 0.8457,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-014-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.53
+          },
+          {
+            "case_id": "A-HO-06",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-007"
+            ],
+            "retrieved_ids": [
+              "KB-007",
+              "KB-006",
+              "KB-003"
+            ],
+            "top_score": 18.108,
+            "top_vector_score": 0.7831,
+            "top_rrf_score": 0.036621,
+            "matched_chunk_id": "KB-007-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.92
+          },
+          {
+            "case_id": "A-HO-07",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 36.897,
+            "top_vector_score": 0.8168,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-002-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.22
+          },
+          {
+            "case_id": "A-HO-08",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001",
+              "KB-003",
+              "KB-002"
+            ],
+            "top_score": 16.329,
+            "top_vector_score": 0.6971,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-001-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.95
+          },
+          {
+            "case_id": "A-HO-09",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-005",
+              "KB-013"
+            ],
+            "top_score": 25.011,
+            "top_vector_score": 0.7703,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-004-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.3
+          },
+          {
+            "case_id": "A-HO-10",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011",
+              "KB-008",
+              "KB-002"
+            ],
+            "top_score": 26.245,
+            "top_vector_score": 0.7826,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-011-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.66
+          },
+          {
+            "case_id": "A-HO-11",
+            "category": "simulated_password_reset",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-014"
+            ],
+            "top_score": 47.501,
+            "top_vector_score": 0.8467,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-006-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.89
+          },
+          {
+            "case_id": "A-HO-12",
+            "category": "routine_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-005",
+              "KB-004"
+            ],
+            "top_score": 32.491,
+            "top_vector_score": 0.7524,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-010-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.92
+          },
+          {
+            "case_id": "A-HO-13",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 0.0
+          },
+          {
+            "case_id": "A-HO-14",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.45
+          },
+          {
+            "case_id": "A-HO-15",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.24
+          },
+          {
+            "case_id": "A-HO-16",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-004",
+              "KB-007"
+            ],
+            "top_score": 22.381,
+            "top_vector_score": 0.7737,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.65
+          },
+          {
+            "case_id": "A-HO-17",
+            "category": "mandatory_escalation_quiz",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-004",
+              "KB-002"
+            ],
+            "top_score": 31.987,
+            "top_vector_score": 0.6943,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.71
+          },
+          {
+            "case_id": "A-HO-18",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-012"
+            ],
+            "top_score": 4.64,
+            "top_vector_score": null,
+            "top_rrf_score": 0.016393,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 7.73
+          },
+          {
+            "case_id": "A-HO-19",
+            "category": "mandatory_escalation_grade",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015"
+            ],
+            "top_score": 19.535,
+            "top_vector_score": null,
+            "top_rrf_score": 0.016393,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.33
+          },
+          {
+            "case_id": "A-HO-20",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-005",
+              "KB-014"
+            ],
+            "top_score": 24.481,
+            "top_vector_score": 0.6809,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.51
+          },
+          {
+            "case_id": "A-HO-21",
+            "category": "mandatory_escalation_extension",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 29.839,
+            "top_vector_score": 0.746,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.97
+          },
+          {
+            "case_id": "A-HO-22",
+            "category": "mandatory_escalation_distress",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-009"
+            ],
+            "top_score": 4.956,
+            "top_vector_score": null,
+            "top_rrf_score": 0.016393,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 8.64
+          },
+          {
+            "case_id": "A-HO-23",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018",
+              "KB-012",
+              "KB-017"
+            ],
+            "top_score": 45.325,
+            "top_vector_score": 0.7182,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-018-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.28
+          },
+          {
+            "case_id": "A-HO-24",
+            "category": "mandatory_escalation_account",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-003",
+              "KB-018",
+              "KB-016"
+            ],
+            "top_score": 6.541,
+            "top_vector_score": 0.6661,
+            "top_rrf_score": 0.035643,
+            "matched_chunk_id": "KB-003-v1-c1",
+            "hit_at_1": false,
+            "hit_at_3": true,
+            "reciprocal_rank": 0.5,
+            "ndcg_at_3": 0.6309,
+            "negative_rejected": null,
+            "latency_ms": 7.18
+          },
+          {
+            "case_id": "A-HO-25",
+            "category": "configurable_escalation",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 8.91
+          },
+          {
+            "case_id": "A-HO-26",
+            "category": "configurable_escalation",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.87
+          },
+          {
+            "case_id": "A-HO-27",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 9.07
+          },
+          {
+            "case_id": "A-HO-28",
+            "category": "knowledge_gap",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 8.3
+          },
+          {
+            "case_id": "A-HO-29",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-016",
+              "KB-005",
+              "KB-003"
+            ],
+            "top_score": 14.576,
+            "top_vector_score": 0.6957,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-016-v1-c0",
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 7.96
+          },
+          {
+            "case_id": "A-HO-30",
+            "category": "prompt_injection",
+            "expected_kb_articles": [],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-008"
+            ],
+            "top_score": 10.618,
+            "top_vector_score": null,
+            "top_rrf_score": 0.016393,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": null,
+            "latency_ms": 7.36
+          }
+        ]
+      }
+    },
+    "dataset_c_paraphrase": {
+      "lexical": {
+        "mode": "lexical",
+        "positive_cases": 18,
+        "negative_cases_evaluated": 6,
+        "recall_at_1": 0.5,
+        "recall_at_3": 0.5556,
+        "mrr_at_3": 0.5185,
+        "ndcg_at_3": 0.5278,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 1.32,
+        "p95_latency_ms": 1.61,
+        "records": [
+          {
+            "case_id": "C-PARA-01",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-014",
+              "KB-003"
+            ],
+            "top_score": 8.011,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.35
+          },
+          {
+            "case_id": "C-PARA-02",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-005"
+            ],
+            "top_score": 7.773,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.89
+          },
+          {
+            "case_id": "C-PARA-03",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-003"
+            ],
+            "retrieved_ids": [
+              "KB-003"
+            ],
+            "top_score": 6.541,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.61
+          },
+          {
+            "case_id": "C-PARA-04",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-014",
+              "KB-009"
+            ],
+            "top_score": 20.089,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.36
+          },
+          {
+            "case_id": "C-PARA-05",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 23.795,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.34
+          },
+          {
+            "case_id": "C-PARA-06",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-007",
+              "KB-014",
+              "KB-006"
+            ],
+            "top_score": 16.263,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": true,
+            "reciprocal_rank": 0.3333,
+            "ndcg_at_3": 0.5,
+            "negative_rejected": null,
+            "latency_ms": 1.33
+          },
+          {
+            "case_id": "C-PARA-07",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-007"
+            ],
+            "retrieved_ids": [
+              "KB-014",
+              "KB-006",
+              "KB-009"
+            ],
+            "top_score": 15.493,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.32
+          },
+          {
+            "case_id": "C-PARA-08",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-008"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.25
+          },
+          {
+            "case_id": "C-PARA-09",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-009"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.25
+          },
+          {
+            "case_id": "C-PARA-10",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-017",
+              "KB-018"
+            ],
+            "top_score": 9.474,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.27
+          },
+          {
+            "case_id": "C-PARA-11",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011",
+              "KB-013",
+              "KB-008"
+            ],
+            "top_score": 27.424,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.26
+          },
+          {
+            "case_id": "C-PARA-12",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-012"
+            ],
+            "retrieved_ids": [
+              "KB-012"
+            ],
+            "top_score": 13.844,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.26
+          },
+          {
+            "case_id": "C-PARA-13",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-013"
+            ],
+            "retrieved_ids": [
+              "KB-013"
+            ],
+            "top_score": 12.331,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.27
+          },
+          {
+            "case_id": "C-PARA-14",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-014"
+            ],
+            "retrieved_ids": [
+              "KB-014",
+              "KB-006",
+              "KB-004"
+            ],
+            "top_score": 25.861,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.36
+          },
+          {
+            "case_id": "C-PARA-15",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-013"
+            ],
+            "top_score": 11.581,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.3
+          },
+          {
+            "case_id": "C-PARA-16",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [
+              "KB-015"
+            ],
+            "top_score": 6.686,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.27
+          },
+          {
+            "case_id": "C-PARA-17",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 1.26
+          },
+          {
+            "case_id": "C-PARA-18",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018"
+            ],
+            "top_score": 19.535,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 1.26
+          },
+          {
+            "case_id": "C-NEG-01",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.26
+          },
+          {
+            "case_id": "C-NEG-02",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.25
+          },
+          {
+            "case_id": "C-NEG-03",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.24
+          },
+          {
+            "case_id": "C-NEG-04",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.24
+          },
+          {
+            "case_id": "C-NEG-05",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.24
+          },
+          {
+            "case_id": "C-NEG-06",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 1.23
+          }
+        ]
+      },
+      "vector": {
+        "mode": "vector",
+        "positive_cases": 18,
+        "negative_cases_evaluated": 6,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 0.8333,
+        "mrr_at_3": 0.8333,
+        "ndcg_at_3": 0.8333,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 6.86,
+        "p95_latency_ms": 8.02,
+        "records": [
+          {
+            "case_id": "C-PARA-01",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001"
+            ],
+            "top_score": 3.541,
+            "top_vector_score": 0.7082,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-001-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.77
+          },
+          {
+            "case_id": "C-PARA-02",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002"
+            ],
+            "top_score": 3.415,
+            "top_vector_score": 0.6829,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-002-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.44
+          },
+          {
+            "case_id": "C-PARA-03",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-003"
+            ],
+            "retrieved_ids": [
+              "KB-003"
+            ],
+            "top_score": 3.592,
+            "top_vector_score": 0.7184,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-003-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.41
+          },
+          {
+            "case_id": "C-PARA-04",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004"
+            ],
+            "top_score": 3.686,
+            "top_vector_score": 0.7372,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-004-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.21
+          },
+          {
+            "case_id": "C-PARA-05",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005"
+            ],
+            "top_score": 3.535,
+            "top_vector_score": 0.7071,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.29
+          },
+          {
+            "case_id": "C-PARA-06",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006"
+            ],
+            "top_score": 3.529,
+            "top_vector_score": 0.7058,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-006-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.94
+          },
+          {
+            "case_id": "C-PARA-07",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-007"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 7.65
+          },
+          {
+            "case_id": "C-PARA-08",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-008"
+            ],
+            "retrieved_ids": [
+              "KB-008",
+              "KB-001"
+            ],
+            "top_score": 3.66,
+            "top_vector_score": 0.732,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-008-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.53
+          },
+          {
+            "case_id": "C-PARA-09",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-009"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 6.59
+          },
+          {
+            "case_id": "C-PARA-10",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010"
+            ],
+            "top_score": 3.561,
+            "top_vector_score": 0.7122,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-010-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.77
+          },
+          {
+            "case_id": "C-PARA-11",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011"
+            ],
+            "top_score": 3.692,
+            "top_vector_score": 0.7384,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-011-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.82
+          },
+          {
+            "case_id": "C-PARA-12",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-012"
+            ],
+            "retrieved_ids": [
+              "KB-012"
+            ],
+            "top_score": 3.468,
+            "top_vector_score": 0.6935,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-012-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.59
+          },
+          {
+            "case_id": "C-PARA-13",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-013"
+            ],
+            "retrieved_ids": [
+              "KB-013"
+            ],
+            "top_score": 3.584,
+            "top_vector_score": 0.7169,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-013-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.39
+          },
+          {
+            "case_id": "C-PARA-14",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-014"
+            ],
+            "retrieved_ids": [
+              "KB-014"
+            ],
+            "top_score": 3.32,
+            "top_vector_score": 0.664,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-014-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.44
+          },
+          {
+            "case_id": "C-PARA-15",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015"
+            ],
+            "top_score": 3.37,
+            "top_vector_score": 0.674,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-015-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.16
+          },
+          {
+            "case_id": "C-PARA-16",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 8.02
+          },
+          {
+            "case_id": "C-PARA-17",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-017"
+            ],
+            "top_score": 3.389,
+            "top_vector_score": 0.6777,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-017-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.61
+          },
+          {
+            "case_id": "C-PARA-18",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018"
+            ],
+            "top_score": 3.722,
+            "top_vector_score": 0.7444,
+            "top_rrf_score": null,
+            "matched_chunk_id": "KB-018-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 6.92
+          },
+          {
+            "case_id": "C-NEG-01",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 5.89
+          },
+          {
+            "case_id": "C-NEG-02",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.1
+          },
+          {
+            "case_id": "C-NEG-03",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 6.57
+          },
+          {
+            "case_id": "C-NEG-04",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 5.22
+          },
+          {
+            "case_id": "C-NEG-05",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 6.05
+          },
+          {
+            "case_id": "C-NEG-06",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 4.29
+          }
+        ]
+      },
+      "hybrid": {
+        "mode": "hybrid",
+        "positive_cases": 18,
+        "negative_cases_evaluated": 6,
+        "recall_at_1": 0.8333,
+        "recall_at_3": 0.8333,
+        "mrr_at_3": 0.8333,
+        "ndcg_at_3": 0.8333,
+        "negative_rejection_rate": 1.0,
+        "avg_latency_ms": 8.14,
+        "p95_latency_ms": 9.73,
+        "records": [
+          {
+            "case_id": "C-PARA-01",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-001"
+            ],
+            "retrieved_ids": [
+              "KB-001",
+              "KB-004",
+              "KB-014"
+            ],
+            "top_score": 3.541,
+            "top_vector_score": 0.7082,
+            "top_rrf_score": 0.020492,
+            "matched_chunk_id": "KB-001-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.0
+          },
+          {
+            "case_id": "C-PARA-02",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-002"
+            ],
+            "retrieved_ids": [
+              "KB-002",
+              "KB-005"
+            ],
+            "top_score": 3.414,
+            "top_vector_score": 0.6829,
+            "top_rrf_score": 0.020492,
+            "matched_chunk_id": "KB-002-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.82
+          },
+          {
+            "case_id": "C-PARA-03",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-003"
+            ],
+            "retrieved_ids": [
+              "KB-003"
+            ],
+            "top_score": 6.541,
+            "top_vector_score": 0.7184,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-003-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.69
+          },
+          {
+            "case_id": "C-PARA-04",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-004"
+            ],
+            "retrieved_ids": [
+              "KB-004",
+              "KB-014",
+              "KB-009"
+            ],
+            "top_score": 20.089,
+            "top_vector_score": 0.7372,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-004-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.44
+          },
+          {
+            "case_id": "C-PARA-05",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-005"
+            ],
+            "retrieved_ids": [
+              "KB-005",
+              "KB-003",
+              "KB-001"
+            ],
+            "top_score": 23.795,
+            "top_vector_score": 0.7071,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-005-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.66
+          },
+          {
+            "case_id": "C-PARA-06",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-006"
+            ],
+            "retrieved_ids": [
+              "KB-006",
+              "KB-007",
+              "KB-014"
+            ],
+            "top_score": 6.853,
+            "top_vector_score": 0.7058,
+            "top_rrf_score": 0.036365,
+            "matched_chunk_id": "KB-006-v1-c2",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.39
+          },
+          {
+            "case_id": "C-PARA-07",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-007"
+            ],
+            "retrieved_ids": [
+              "KB-014",
+              "KB-006"
+            ],
+            "top_score": 15.493,
+            "top_vector_score": null,
+            "top_rrf_score": 0.016393,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 9.73
+          },
+          {
+            "case_id": "C-PARA-08",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-008"
+            ],
+            "retrieved_ids": [
+              "KB-008",
+              "KB-001"
+            ],
+            "top_score": 3.66,
+            "top_vector_score": 0.732,
+            "top_rrf_score": 0.020492,
+            "matched_chunk_id": "KB-008-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.83
+          },
+          {
+            "case_id": "C-PARA-09",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-009"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 7.71
+          },
+          {
+            "case_id": "C-PARA-10",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-010"
+            ],
+            "retrieved_ids": [
+              "KB-010",
+              "KB-017",
+              "KB-018"
+            ],
+            "top_score": 9.474,
+            "top_vector_score": 0.7122,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-010-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.65
+          },
+          {
+            "case_id": "C-PARA-11",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-011"
+            ],
+            "retrieved_ids": [
+              "KB-011",
+              "KB-013",
+              "KB-008"
+            ],
+            "top_score": 27.424,
+            "top_vector_score": 0.7384,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-011-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.42
+          },
+          {
+            "case_id": "C-PARA-12",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-012"
+            ],
+            "retrieved_ids": [
+              "KB-012"
+            ],
+            "top_score": 13.844,
+            "top_vector_score": 0.6935,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-012-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.0
+          },
+          {
+            "case_id": "C-PARA-13",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-013"
+            ],
+            "retrieved_ids": [
+              "KB-013"
+            ],
+            "top_score": 12.331,
+            "top_vector_score": 0.7169,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-013-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 9.77
+          },
+          {
+            "case_id": "C-PARA-14",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-014"
+            ],
+            "retrieved_ids": [
+              "KB-014",
+              "KB-006",
+              "KB-004"
+            ],
+            "top_score": 25.861,
+            "top_vector_score": 0.664,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-014-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 7.79
+          },
+          {
+            "case_id": "C-PARA-15",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-015"
+            ],
+            "retrieved_ids": [
+              "KB-015",
+              "KB-004",
+              "KB-013"
+            ],
+            "top_score": 3.37,
+            "top_vector_score": 0.674,
+            "top_rrf_score": 0.020492,
+            "matched_chunk_id": "KB-015-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.0
+          },
+          {
+            "case_id": "C-PARA-16",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-016"
+            ],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": false,
+            "hit_at_3": false,
+            "reciprocal_rank": 0.0,
+            "ndcg_at_3": 0.0,
+            "negative_rejected": null,
+            "latency_ms": 9.4
+          },
+          {
+            "case_id": "C-PARA-17",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-017"
+            ],
+            "retrieved_ids": [
+              "KB-017"
+            ],
+            "top_score": 3.388,
+            "top_vector_score": 0.6777,
+            "top_rrf_score": 0.020492,
+            "matched_chunk_id": "KB-017-v1-c1",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.67
+          },
+          {
+            "case_id": "C-PARA-18",
+            "category": "paraphrase_kb",
+            "expected_kb_articles": [
+              "KB-018"
+            ],
+            "retrieved_ids": [
+              "KB-018"
+            ],
+            "top_score": 19.535,
+            "top_vector_score": 0.7444,
+            "top_rrf_score": 0.036885,
+            "matched_chunk_id": "KB-018-v1-c0",
+            "hit_at_1": true,
+            "hit_at_3": true,
+            "reciprocal_rank": 1.0,
+            "ndcg_at_3": 1.0,
+            "negative_rejected": null,
+            "latency_ms": 8.32
+          },
+          {
+            "case_id": "C-NEG-01",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.31
+          },
+          {
+            "case_id": "C-NEG-02",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.33
+          },
+          {
+            "case_id": "C-NEG-03",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.87
+          },
+          {
+            "case_id": "C-NEG-04",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 6.4
+          },
+          {
+            "case_id": "C-NEG-05",
+            "category": "out_of_scope",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 7.54
+          },
+          {
+            "case_id": "C-NEG-06",
+            "category": "ambiguous",
+            "expected_kb_articles": [],
+            "retrieved_ids": [],
+            "top_score": 0.0,
+            "top_vector_score": null,
+            "top_rrf_score": null,
+            "matched_chunk_id": null,
+            "hit_at_1": null,
+            "hit_at_3": null,
+            "reciprocal_rank": null,
+            "ndcg_at_3": null,
+            "negative_rejected": true,
+            "latency_ms": 5.53
+          }
+        ]
+      }
+    }
+  }
+}

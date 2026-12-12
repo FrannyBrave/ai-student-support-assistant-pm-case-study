@@ -1,0 +1,47 @@
+name: EduAssist CI
+
+on:
+  push:
+    branches: [main, feat/*]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-and-eval:
+    name: Lint, Pytest & Hybrid RAG Eval Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt pip-audit
+
+      - name: Lint with Ruff
+        run: ruff check eduassist evals tests app.py
+
+      - name: Run full offline test suite
+        env:
+          EDUASSIST_PUBLIC_DEMO_LOCK: "true"
+        run: pytest -q
+
+      - name: Run Hybrid RAG retrieval evaluation regression gates
+        run: python -m evals.run_retrieval_eval --check-gates
+
+      - name: Audit Python dependencies for known vulnerabilities
+        run: pip-audit --strict --desc

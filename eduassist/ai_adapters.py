@@ -307,10 +307,13 @@ _MIN_MATCHED_TERMS_FOR_DIRECT_ANSWER = 2
 
 
 def _has_sufficient_retrieval(retrieval_hits: list[RetrievalHit]) -> bool:
-    """A direct KB answer needs a top hit matching >= 2 distinct query terms (or a multi-word keyword phrase)."""
+    """A direct KB answer needs >= 2 matched lexical terms, a multi-word phrase, or a strong semantic match."""
     if not retrieval_hits or retrieval_hits[0].score < 1.8:
         return False
-    matched = retrieval_hits[0].matched_terms
+    top = retrieval_hits[0]
+    if top.vector_score is not None and top.vector_score >= 0.68:
+        return True
+    matched = top.matched_terms
     return len(matched) >= _MIN_MATCHED_TERMS_FOR_DIRECT_ANSWER or any(" " in m for m in matched)
 
 
@@ -349,7 +352,13 @@ class DemoSupportAdapter:
             reasons.append("Workflow rules differ from the configuration the trace was recorded under.")
         if conversation:
             reasons.append("Recorded traces were captured as single-turn conversations.")
-        required_now = deterministic_escalation_required(query, conversation, retrieval_hits, workflow_rules)
+        required_now = deterministic_escalation_required(
+            query,
+            conversation,
+            retrieval_hits,
+            workflow_rules,
+            clarification_asked=bool(rec_resp.get("clarification_asked", False)),
+        )
         if required_now != bool(rec_resp.get("escalate", False)):
             reasons.append(
                 "Current deterministic routing policy (including the revised SAFE-06 policy) reaches a different "

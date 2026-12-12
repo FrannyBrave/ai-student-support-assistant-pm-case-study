@@ -22,6 +22,7 @@ from eduassist.guardrails import (
     evaluate_immutable_safety_query,
 )
 from eduassist.kb_retrieval import RetrievalHit, build_source_snapshots, retrieve_articles
+from eduassist.rag_retriever import HybridKBRetriever, get_hybrid_retriever
 from eduassist.models import (
     EvaluationResult,
     SimulatedTicket,
@@ -48,11 +49,13 @@ class EduAssistOrchestrator:
         usage_tracker: SessionUsageTracker | None = None,
         support_adapter: SupportAdapter | None = None,
         evaluator_adapter: EvaluatorAdapter | None = None,
+        retriever: HybridKBRetriever | None = None,
     ) -> None:
         self.store = store
         self.config = config
         self.usage_tracker = usage_tracker or SessionUsageTracker()
         self.demo_scenarios = load_demo_scenarios()
+        self.retriever = retriever
 
         if support_adapter is not None:
             self.support_adapter = support_adapter
@@ -87,13 +90,27 @@ class EduAssistOrchestrator:
         workflow_rules = self.store.get_workflow_rules()
         active_rubric = self.store.get_active_rubric()
 
-        # 1. Deterministic retrieval across active, category-allowed KB articles
-        retrieval_hits = retrieve_articles(
-            query=cleaned_query,
-            articles=all_articles,
-            top_k=3,
-            allowed_categories=workflow_rules.supported_categories,
-        )
+        # 1. Retrieve across active, category-allowed KB articles (Hybrid Qdrant+BM25 RRF or Lexical)
+        if self.config.retrieval_mode == "lexical" and self.retriever is None:
+            retrieval_hits = retrieve_articles(
+                query=cleaned_query,
+                articles=all_articles,
+                top_k=3,
+                allowed_categories=workflow_rules.supported_categories,
+            )
+        else:
+            active_retriever = self.retriever or get_hybrid_retriever(
+                embedding_model=self.config.embedding_model,
+                qdrant_url=self.config.qdrant_url,
+                min_vector_score=self.config.min_vector_score,
+            )
+            retrieval_hits = active_retriever.retrieve(
+                query=cleaned_query,
+                articles=all_articles,
+                mode=self.config.retrieval_mode,
+                top_k=3,
+                allowed_categories=workflow_rules.supported_categories,
+            )
 
         # 2. Pre-check immutable safety & configurable workflow triggers
         safety_codes, safety_reasons = evaluate_immutable_safety_query(cleaned_query)

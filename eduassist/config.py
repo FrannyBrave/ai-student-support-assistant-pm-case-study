@@ -103,6 +103,11 @@ class AppConfig:
     max_retries: int = 2
     # Pre-next-call estimated spend alert threshold (not a billing hard cap)
     estimated_budget_alert_usd: float = 1.00
+    # Hybrid RAG retrieval settings (default: local zero-cost Qdrant + FastEmbed + BM25 RRF)
+    retrieval_mode: Literal["lexical", "vector", "hybrid"] = "hybrid"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    qdrant_url: str = ""
+    min_vector_score: float = 0.66
     config_warnings: list[str] = field(default_factory=list)
 
     @property
@@ -144,6 +149,10 @@ def _read_streamlit_secrets() -> dict[str, str]:
             "EDUASSIST_ESTIMATED_BUDGET_ALERT_USD",
             "EDUASSIST_REQUEST_TIMEOUT_SECONDS",
             "EDUASSIST_MAX_RETRIES",
+            "EDUASSIST_RETRIEVAL_MODE",
+            "EDUASSIST_EMBEDDING_MODEL",
+            "EDUASSIST_QDRANT_URL",
+            "EDUASSIST_MIN_VECTOR_SCORE",
         ):
             if key in raw:
                 val = raw[key]
@@ -245,7 +254,21 @@ def load_config(
         minimum=0.05,
         maximum=25.00,
     )
-    for w in (w1, w2, w2b, w3, w4, w5):
+    min_vec_score, w6 = _parse_float(
+        source_env.get("EDUASSIST_MIN_VECTOR_SCORE"),
+        default=0.66,
+        minimum=0.0,
+        maximum=1.0,
+    )
+    raw_retrieval_mode = (source_env.get("EDUASSIST_RETRIEVAL_MODE") or "hybrid").strip().lower()
+    resolved_retrieval_mode: Literal["lexical", "vector", "hybrid"] = "hybrid"
+    if raw_retrieval_mode in {"lexical", "vector", "hybrid"}:
+        resolved_retrieval_mode = raw_retrieval_mode  # type: ignore[assignment]
+    else:
+        warnings.append(
+            f"Unrecognized EDUASSIST_RETRIEVAL_MODE='{raw_retrieval_mode}'; defaulted to 'hybrid'."
+        )
+    for w in (w1, w2, w2b, w3, w4, w5, w6):
         if w:
             warnings.append(w)
 
@@ -266,5 +289,11 @@ def load_config(
         request_timeout_seconds=timeout_s,
         max_retries=max_retries,
         estimated_budget_alert_usd=budget_alert,
+        retrieval_mode=resolved_retrieval_mode,
+        embedding_model=(
+            source_env.get("EDUASSIST_EMBEDDING_MODEL") or "BAAI/bge-small-en-v1.5"
+        ).strip(),
+        qdrant_url=(source_env.get("EDUASSIST_QDRANT_URL") or "").strip(),
+        min_vector_score=min_vec_score,
         config_warnings=warnings,
     )
