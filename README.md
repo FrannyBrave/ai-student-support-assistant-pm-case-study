@@ -6,6 +6,8 @@ The hosted demo is locked in public-demo mode: recorded Claude traces, determini
 
 **Live demo:** [https://eduassist-ai-demo.streamlit.app/](https://eduassist-ai-demo.streamlit.app/)
 
+[![Live EduAssist demo: overview dashboard, guided role walkthroughs, student support scenarios, the rubric studio knowledge base, and the human review queue](docs/demo/eduassist-demo.gif)](https://eduassist-ai-demo.streamlit.app/)
+
 [![CI](https://github.com/FrannyBrave/ai-student-support-assistant-pm-case-study/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FrannyBrave/ai-student-support-assistant-pm-case-study/actions/workflows/ci.yml?query=branch%3Amain)
 [![Tests](https://img.shields.io/badge/tests-131%20passing-brightgreen)](https://github.com/FrannyBrave/ai-student-support-assistant-pm-case-study/actions/workflows/ci.yml?query=branch%3Amain)
 [![License: view-only, all rights reserved](https://img.shields.io/badge/license-view--only%20%C2%B7%20all%20rights%20reserved-blue)](LICENSE)
