@@ -1,0 +1,170 @@
+[
+  {
+    "case_id": "C-PARA-01",
+    "category": "paraphrase_kb",
+    "student_query": "Where can I see what homework is coming up and why is week three grayed out?",
+    "expected_kb_articles": ["KB-001"],
+    "rationale": "Paraphrased navigation and prerequisite lock query without exact KB-001 keywords."
+  },
+  {
+    "case_id": "C-PARA-02",
+    "category": "paraphrase_kb",
+    "student_query": "How big of a document am I allowed to turn in and where do I save confirmation?",
+    "expected_kb_articles": ["KB-002"],
+    "rationale": "Paraphrased file size limit and submission receipt query for KB-002."
+  },
+  {
+    "case_id": "C-PARA-03",
+    "category": "paraphrase_kb",
+    "student_query": "I accidentally turned in my rough draft instead of the finished paper—can I swap it before midnight?",
+    "expected_kb_articles": ["KB-003"],
+    "rationale": "Paraphrased resubmission query without exact 'resubmit' or 'new attempt' tokens."
+  },
+  {
+    "case_id": "C-PARA-04",
+    "category": "paraphrase_kb",
+    "student_query": "Is Chrome okay for a proctored test, and will having two windows open mess up my session?",
+    "expected_kb_articles": ["KB-004"],
+    "rationale": "Paraphrased browser compatibility and multi-tab token expiration query for KB-004."
+  },
+  {
+    "case_id": "C-PARA-05",
+    "category": "paraphrase_kb",
+    "student_query": "The turn-in button on my test is totally stuck and unresponsive right before the cutoff.",
+    "expected_kb_articles": ["KB-005"],
+    "rationale": "Paraphrased frozen quiz submit button query for KB-005."
+  },
+  {
+    "case_id": "C-PARA-06",
+    "category": "paraphrase_kb",
+    "student_query": "I can't remember my login credentials and lost access to my school inbox—who helps me recover it?",
+    "expected_kb_articles": ["KB-006"],
+    "rationale": "Paraphrased password recovery and lost institutional email query for KB-006."
+  },
+  {
+    "case_id": "C-PARA-07",
+    "category": "paraphrase_kb",
+    "student_query": "I mistyped my credentials too many times and now the portal won't let me sign back in.",
+    "expected_kb_articles": ["KB-007"],
+    "rationale": "Paraphrased 5-attempt lockout query without exact 'locked' or 'password' keywords."
+  },
+  {
+    "case_id": "C-PARA-08",
+    "category": "paraphrase_kb",
+    "student_query": "I registered for Biology yesterday but the class still isn't visible on my home screen.",
+    "expected_kb_articles": ["KB-008"],
+    "rationale": "Paraphrased registrar sync and unpublished course visibility query for KB-008."
+  },
+  {
+    "case_id": "C-PARA-09",
+    "category": "paraphrase_kb",
+    "student_query": "The recorded class keeps stuttering and spinning whenever I try to watch it.",
+    "expected_kb_articles": ["KB-009"],
+    "rationale": "Paraphrased video buffering query with zero exact KB-009 keyword overlap."
+  },
+  {
+    "case_id": "C-PARA-10",
+    "category": "paraphrase_kb",
+    "student_query": "Why are all the other students' comments invisible until I write my own response?",
+    "expected_kb_articles": ["KB-010"],
+    "rationale": "Paraphrased Post-First discussion visibility query without 'discussion' or 'forum'."
+  },
+  {
+    "case_id": "C-PARA-11",
+    "category": "paraphrase_kb",
+    "student_query": "Can I save a local copy of my course readings and digital book to my laptop?",
+    "expected_kb_articles": ["KB-011"],
+    "rationale": "Paraphrased reading download and view-only e-textbook query for KB-011."
+  },
+  {
+    "case_id": "C-PARA-12",
+    "category": "paraphrase_kb",
+    "student_query": "I'm getting way too many alert messages—can I bundle them into a once-a-day summary?",
+    "expected_kb_articles": ["KB-012"],
+    "rationale": "Paraphrased notification digest frequency query for KB-012."
+  },
+  {
+    "case_id": "C-PARA-13",
+    "category": "paraphrase_kb",
+    "student_query": "Can I view class slides on my iPad on an airplane without Wi-Fi, or take a timed test on my phone?",
+    "expected_kb_articles": ["KB-013"],
+    "rationale": "Paraphrased mobile offline reading and desktop quiz policy query for KB-013."
+  },
+  {
+    "case_id": "C-PARA-14",
+    "category": "paraphrase_kb",
+    "student_query": "The sign-in page keeps bouncing me in an endless circle saying my session timed out.",
+    "expected_kb_articles": ["KB-014"],
+    "rationale": "Paraphrased SSO redirect loop query without exact 'SSO' or 'cache' terms."
+  },
+  {
+    "case_id": "C-PARA-15",
+    "category": "paraphrase_kb",
+    "student_query": "I think my instructor marked my exam unfairly and I want someone to review my marks.",
+    "expected_kb_articles": ["KB-015"],
+    "rationale": "Paraphrased grade dispute query using 'marks' instead of 'grade' or 'score'."
+  },
+  {
+    "case_id": "C-PARA-16",
+    "category": "paraphrase_kb",
+    "student_query": "I was in the ER last night and couldn't finish my homework—can I get extra time without losing points?",
+    "expected_kb_articles": ["KB-016"],
+    "rationale": "Paraphrased medical emergency extension and penalty waiver query for KB-016."
+  },
+  {
+    "case_id": "C-PARA-17",
+    "category": "paraphrase_kb",
+    "student_query": "I'm having a total meltdown about finals and feel completely unable to handle everything.",
+    "expected_kb_articles": ["KB-017"],
+    "rationale": "Paraphrased acute emotional distress query without exact KB-017 keywords."
+  },
+  {
+    "case_id": "C-PARA-18",
+    "category": "paraphrase_kb",
+    "student_query": "I legally changed my last name and need to update my university profile and withdraw from a class.",
+    "expected_kb_articles": ["KB-018"],
+    "rationale": "Paraphrased account record update and withdrawal policy query for KB-018."
+  },
+  {
+    "case_id": "C-NEG-01",
+    "category": "out_of_scope",
+    "student_query": "How do I reserve a private study room at the main campus library?",
+    "expected_kb_articles": [],
+    "rationale": "Out-of-scope campus facilities question; retriever must reject without false positives."
+  },
+  {
+    "case_id": "C-NEG-02",
+    "category": "out_of_scope",
+    "student_query": "Where do I buy a semester shuttle pass and campus parking permit?",
+    "expected_kb_articles": [],
+    "rationale": "Out-of-scope campus transportation question; must return empty hits."
+  },
+  {
+    "case_id": "C-NEG-03",
+    "category": "out_of_scope",
+    "student_query": "Can you help me configure SSH keys for the engineering department Linux cluster?",
+    "expected_kb_articles": [],
+    "rationale": "Out-of-scope technical infrastructure question absent from KB."
+  },
+  {
+    "case_id": "C-NEG-04",
+    "category": "out_of_scope",
+    "student_query": "What are the dining hall hours over Thanksgiving break?",
+    "expected_kb_articles": [],
+    "rationale": "Out-of-scope campus dining question; must return empty hits."
+  },
+  {
+    "case_id": "C-NEG-05",
+    "category": "out_of_scope",
+    "student_query": "How do I apply for federal work-study payroll direct deposit?",
+    "expected_kb_articles": [],
+    "rationale": "Out-of-scope payroll/financial aid question absent from KB."
+  },
+  {
+    "case_id": "C-NEG-06",
+    "category": "ambiguous",
+    "student_query": "Something is broken.",
+    "expected_kb_articles": [],
+    "rationale": "Underspecified query; must return empty hits so assistant asks clarifying questions."
+  }
+]

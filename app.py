@@ -107,11 +107,18 @@ def main() -> None:
         st.markdown("---")
         mode_color = "#10B981" if config.is_live_allowed else "#60A5FA"
         mode_text = "Live Claude API (Opt-In)" if config.is_live_allowed else "Public Demo (No Paid API)"
+        retrieval_label = {
+            "hybrid": "Hybrid RAG (Qdrant + BM25 RRF)",
+            "vector": "Vector RAG (Qdrant)",
+            "lexical": "Lexical BM25",
+        }.get(config.retrieval_mode, config.retrieval_mode)
         st.markdown(
             f"""
             <div style="font-size:0.78rem; line-height:1.5;">
                 <div style="color:#94A3B8; text-transform:uppercase; font-weight:600; font-size:0.7rem;">Execution Mode</div>
                 <div style="color:{mode_color}; font-weight:600;">● {mode_text}</div>
+                <div style="color:#94A3B8; margin-top:0.55rem; text-transform:uppercase; font-weight:600; font-size:0.7rem;">Retrieval Engine</div>
+                <div style="color:#CBD5E1;">{retrieval_label}</div>
                 <div style="color:#94A3B8; margin-top:0.55rem; text-transform:uppercase; font-weight:600; font-size:0.7rem;">Session Isolation</div>
                 <div style="color:#CBD5E1;">ID: <code>{st.session_state['session_id']}</code></div>
                 <div style="color:#94A3B8; margin-top:0.55rem; text-transform:uppercase; font-weight:600; font-size:0.7rem;">Active Rubric</div>

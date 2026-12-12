@@ -99,6 +99,12 @@ class RetrievalHit:
     article: KBArticle
     score: float
     matched_terms: list[str]
+    retrieval_mode: str = "lexical"
+    lexical_score: float = 0.0
+    vector_score: float | None = None
+    rrf_score: float | None = None
+    matched_chunk_id: str | None = None
+    matched_chunk_text: str | None = None
 
 
 def retrieve_articles(
@@ -182,11 +188,14 @@ def retrieve_articles(
             continue
 
         if score >= min_score and matched:
+            rounded = round(score, 3)
             hits.append(
                 RetrievalHit(
                     article=article,
-                    score=round(score, 3),
+                    score=rounded,
                     matched_terms=sorted(matched),
+                    retrieval_mode="lexical",
+                    lexical_score=rounded,
                 )
             )
 

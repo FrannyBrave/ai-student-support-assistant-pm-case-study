@@ -10,7 +10,6 @@ import json
 import os
 import sqlite3
 import time
-from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -27,7 +26,6 @@ from eduassist.guardrails import (
     workflow_rules_signature,
 )
 from eduassist.models import (
-    EvaluationResult,
     HumanReviewRecord,
     KBArticle,
     RawCriterionScoreInput,

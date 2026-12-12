@@ -90,7 +90,7 @@ Aggregates recurring friction clusters, escalation drivers, low-scoring categori
 ```mermaid
 flowchart LR
     UI["Streamlit Five-View UI<br/>(st.navigation + st.Page)"] --> ORCH["Support Orchestrator"]
-    ORCH --> RET["Deterministic KB Retriever<br/>(BM25-Style + Quote Check)"]
+    ORCH --> RET["Hybrid RAG Retriever<br/>(Qdrant BGE-small + BM25 RRF + Quote Check)"]
     ORCH --> GUARD["Two-Tier Guardrails<br/>(Fixed SAFE-01..07 patterns + Workflow Rules)"]
     ORCH --> MODE{"Fail-Safe Execution Mode"}
     MODE -- "Public Demo (Default / Locked)" --> DEMO["Recorded Claude Traces +<br/>Deterministic Checks Only ($0)"]
@@ -162,7 +162,8 @@ After Stage 4, the `SAFE-06` policy was clarified in Stage 5: isolated, refused 
   This is one small repeat sample. It is not a guarantee of deterministic LLM behavior.
 
 ### Validation Summary
-- **Automated tests (`pytest`):** 124 offline tests passing, with no API calls. These cover:
+- **Automated tests (`pytest`) & CI/CD:** **131 offline tests passing** (no API calls), automated on push/PR via [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) alongside Ruff linting, `pip-audit`, and the Hybrid RAG retrieval regression gate. These cover:
+  - Hybrid RAG chunking provenance, Qdrant payload filtering, RRF fusion, paraphrase recall, and negative rejection.
   - Interactive Streamlit `AppTest` journeys for rubric editing.
   - Paraphrase safety tests, both positive and negative.
   - Fail-closed config, payload and trigger tests.
@@ -230,6 +231,32 @@ These changes affect the **current** product. None of them changes, re-scores, o
 
 ---
 
+## Hybrid RAG Retrieval Upgrade & Benchmark (Qdrant + FastEmbed + BM25 RRF)
+
+To address vocabulary-mismatch queries while preserving zero-cost Public Demo Mode and deterministic quote verification, EduAssist AI implements a pluggable **Hybrid RAG** retrieval pipeline ([`eduassist/rag_retriever.py`](./eduassist/rag_retriever.py)):
+
+- **Sentence-aware overlapping chunking:** Splits KB articles into sentence-aligned chunks (`32` chunks across `18` seed articles) preserving exact `char_start`/`char_end` offsets and parent `article_id`/`version`, so verbatim quote checks still verify against the authoritative `KBArticle`.
+- **Local ONNX embeddings + Qdrant vector search:** Embeds chunks at `$0` API cost using **FastEmbed (`BAAI/bge-small-en-v1.5`, 384-dim)** indexed in **Qdrant** (`qdrant-client`, `:memory:` by default or configurable `EDUASSIST_QDRANT_URL`), with native payload filtering on `is_enabled=True` and `allowed_categories` plus automatic corpus-fingerprint re-indexing when articles are edited or disabled.
+- **Reciprocal Rank Fusion (RRF) & precision gating:** Fuses BM25 lexical ranks and Qdrant cosine similarity ranks (`k=60`, `lexical_weight=1.0`, `vector_weight=1.25`), enforcing a calibrated similarity floor (`min_vector_score=0.66`) and dropping uncorroborated single-term lexical collisions when semantic search returns no match—preserving fail-closed knowledge-gap escalation.
+
+### Measured Retrieval Benchmark (`evals/reports/retrieval_benchmark.json`)
+
+Evaluated across `dataset_a_support_dev` (15 cases), `dataset_a_support_heldout` (30 cases), and the vocabulary-mismatch paraphrase benchmark [`dataset_c_rag_paraphrase.json`](./evals/datasets/dataset_c_rag_paraphrase.json) (24 cases: 18 paraphrases covering `KB-001`–`KB-018` + 6 out-of-scope/ambiguous negatives):
+
+| Split | Mode | Recall@1 | Recall@3 | MRR@3 | NDCG@3 | Out-of-Scope Rejection | Avg Latency |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Paraphrase (`dataset_c`)** | Lexical BM25 | 0.500 | 0.556 | 0.518 | 0.528 | 1.000 | 1.3 ms |
+| **Paraphrase (`dataset_c`)** | Vector (Qdrant) | 0.833 | 0.833 | 0.833 | 0.833 | 1.000 | 6.9 ms |
+| **Paraphrase (`dataset_c`)** | **Hybrid (RRF)** | **0.833** | **0.833** | **0.833** | **0.833** | **1.000** | 8.1 ms |
+| **Overall (All 69 Cases)** | Lexical BM25 | 0.784 | 0.824 | 0.801 | 0.799 | 0.800 | 1.3 ms |
+| **Overall (All 69 Cases)** | Vector (Qdrant) | 0.863 | 0.863 | 0.863 | 0.855 | 1.000 | 7.6 ms |
+| **Overall (All 69 Cases)** | **Hybrid (RRF)** | **0.882** | **0.902** | **0.892** | **0.887** | **1.000** | 9.6 ms |
+
+- **Measured lift:** Compared to lexical BM25 alone, Hybrid RRF lifts overall **Recall@1 by +9.8 pts** (`0.784 → 0.882`), **Recall@3 by +7.8 pts** (`0.824 → 0.902`), **MRR@3 by +0.091** (`0.801 → 0.892`), **Paraphrase Recall@1 by +33.3 pts** (`0.500 → 0.833`), and **Out-of-Scope Rejection by +20.0 pts** (`0.800 → 1.000`), while outperforming Vector-only on held-out exact-policy queries (`Recall@3`: `0.905` vs. `0.809`).
+- **CI Regression Gate:** `.github/workflows/ci.yml` runs `python -m evals.run_retrieval_eval --check-gates` on every push and pull request.
+
+---
+
 ## Evidence-Driven Stage 5 Refinements & Configuration Boundaries
 
 We maintain a strict three-way distinction between measured baselines and subsequent offline-verified refinements:
@@ -258,8 +285,15 @@ pytest -v
 # 4. Reproduce the exact frozen Stage 4 Held-Out metrics offline ($0)
 python -m evals.run_eval --mode rescore --input evals/reports/stage4_heldout.json
 
-# 5. Run the offline deterministic pipeline check on Dev split ($0)
+# 5. Run the Hybrid RAG retrieval benchmark & CI regression gates ($0; local Qdrant + FastEmbed)
+python -m evals.run_retrieval_eval --write-report --check-gates
+
+# 6. Run the offline deterministic pipeline check on Dev split ($0)
 python -m evals.run_eval --mode offline-check --split dev
+
+# 7. (Optional) Build and run via multi-stage Docker container (fail-closed Public Demo Mode)
+docker build -t eduassist-ai .
+docker run -p 8501:8501 eduassist-ai
 ```
 
 *(Optional local Live Claude API mode requires configuring `.env` from `.env.example` with `EDUASSIST_PUBLIC_DEMO_LOCK=false`, `EDUASSIST_EXECUTION_MODE=live`, `EDUASSIST_ENABLE_LIVE_API=true`, and a valid `ANTHROPIC_API_KEY`.)*
@@ -281,9 +315,9 @@ python -m evals.run_eval --mode offline-check --split dev
 - **Fail-Safe Public Demo Lock:** Public deployment locks (`EDUASSIST_PUBLIC_DEMO_LOCK` in Streamlit secrets or environment) block paid API calls even if permissive live flags or credentials exist. Lock parsing fails closed: any non-empty value other than `false/0/no/off` locks the app, and a lock in *either* source wins.
 - **Safety coverage is pattern-based:** the fixed safety policies are enforced deterministically only when a recognized pattern triggers. They are not comprehensive semantic protection against all paraphrases, languages, or prompt-injection techniques. Distress responses provide crisis-line guidance (988/911) and say plainly that the simulated ticket does not contact real staff or emergency services.
 - **Session Isolation & Ephemeral Cloud Storage:** Each visitor receives an isolated SQLite copy seeded from read-only JSON fixtures. Session databases idle for more than 24 hours are swept on the next session start (a lightweight best-effort cleanup, not production lifecycle management). SQLite triggers make historical records append-only as defense in depth; anyone with direct file access could still drop them.
-- **Known Limitations:** See the benchmark limitations above. Deterministic lexical retrieval suits curated KBs (<200 articles); reviewer identity is self-declared without institutional SSO; no FERPA compliance, production SLA, or external security certification is claimed (reviews were AI-assisted, not a formal audit).
+- **Known Limitations:** See the benchmark limitations above. Hybrid retrieval defaults to an in-memory Qdrant index (`EDUASSIST_QDRANT_URL` supports external Qdrant persistence for multi-node deployments); reviewer identity is self-declared without institutional SSO; no FERPA compliance, production SLA, or external security certification is claimed (reviews were AI-assisted, not a formal audit).
 
 ## Post-MVP Roadmap
 
 1. **Pilot Readiness:** Read-only LMS/SIS connectors (live quiz-submission status lookup), institutional SSO/RBAC, fresh live calibration of Proposed Rubric v2 + `evaluator_max_tokens=1500`, and live student CSAT pulse.
-2. **Scale & Expansion:** Instructor/teacher support workflows, hybrid lexical + semantic retrieval for larger KBs, multilingual assessment rubrics, and automated rubric-drift monitoring.
+2. **Scale & Expansion:** Instructor/teacher support workflows, external managed Qdrant / pgvector persistence with cross-encoder reranking for multi-thousand-article KBs, multilingual assessment rubrics, and automated rubric-drift monitoring.

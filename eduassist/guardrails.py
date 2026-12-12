@@ -340,6 +340,8 @@ def deterministic_escalation_required(
     conversation_history: list[dict[str, str]] | None,
     retrieval_hits: list[RetrievalHit],
     workflow_rules: WorkflowRules,
+    *,
+    clarification_asked: bool = False,
 ) -> bool:
     """Whether the current deterministic policy (SAFE rules, SAFE-06 v2 policy, workflow rules) mandates escalation."""
     codes, _ = evaluate_immutable_safety_query(query)
@@ -349,7 +351,12 @@ def deterministic_escalation_required(
         return True
     if detect_configurable_rule_triggers(query, workflow_rules):
         return True
-    if not retrieval_hits and workflow_rules.escalate_on_low_retrieval_match and "SAFE-06" not in codes:
+    if (
+        not retrieval_hits
+        and not clarification_asked
+        and workflow_rules.escalate_on_low_retrieval_match
+        and "SAFE-06" not in codes
+    ):
         return True
     return False
 
